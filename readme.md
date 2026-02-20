@@ -1,1 +1,2 @@
-## First commit
+
+## Basic Backend Skeleton with Django
