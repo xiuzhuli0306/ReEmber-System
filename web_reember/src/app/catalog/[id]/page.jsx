@@ -7,12 +7,7 @@ import { useTopBarMenu } from "@/context/TopBarMenuContext";
 
 function Card({ children, className = "" }) {
   return (
-    <section
-      className={[
-        "w-full rounded-2xl bg-white shadow-sm ring-1 ring-black/5",
-        className,
-      ].join(" ")}
-    >
+    <section className={["w-full rounded-2xl bg-white", className].join(" ")}>
       {children}
     </section>
   );
@@ -22,14 +17,7 @@ function IconBoxLarge({ imageUrl }) {
   if (imageUrl) {
     return (
       <div className="h-28 w-28 overflow-hidden rounded-2xl ring-1 ring-gray-300">
-        <img
-          src={imageUrl}
-          alt=""
-          className="h-full w-full object-cover"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
+        <img src={imageUrl} alt="" className="h-full w-full object-cover" onError={(e) => e.currentTarget.style.display = "none"} />
       </div>
     );
   }
@@ -46,36 +34,14 @@ function Toast({ message, onClose }) {
     <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gray-900 px-4 py-2 text-sm text-white shadow-lg">
       <div className="flex items-center gap-3">
         <span>{message}</span>
-        <button onClick={onClose} className="text-white/80 hover:text-white">
-          ✕
-        </button>
+        <button onClick={onClose} className="text-white/80 hover:text-white">✕</button>
       </div>
     </div>
   );
 }
 
-function getFakeItem(id) {
-  return {
-    id,
-    name: `Item ${id}`,
-    sku: `SKU-${String(id).padStart(3, "0")}`,
-    quantity: 65,
-    lastChange: "+10",
-    details: "Unit Price, Category, Brand, Some other details",
-    imageUrl: "",
-    history: [
-      { date: "date", delta: "+10" },
-      { date: "date", delta: "+10" },
-      { date: "date", delta: "+10" },
-      { date: "date", delta: "+10" },
-    ],
-  };
-}
-
 export default function CatalogItemPage({ params }) {
-  const { id } = use(params);
-  const USE_MOCK = true;
-
+  const { id } = use(params); 
   const { setMenuItems } = useTopBarMenu();
 
   const [status, setStatus] = useState("loading");
@@ -84,30 +50,41 @@ export default function CatalogItemPage({ params }) {
 
   useEffect(() => {
     let alive = true;
-    (async () => {
+
+    const fetchItem = async () => {
       try {
         setStatus("loading");
-        if (USE_MOCK) {
-          const fake = getFakeItem(id);
-          if (!alive) return;
-          setItem(fake);
-          setStatus("ready");
-          return;
-        }
+        const res = await fetch(`http://localhost:8000/api/products/${id}`);
+        if (!res.ok) throw new Error("Failed to fetch");
+
+        const data = await res.json();
         if (!alive) return;
-        setItem(null);
+
+        // TODO: replace placeholders after adding new columns to db
+        const product = data.rows[0];
+        const mapped = {
+          id: product.id,
+          name: product.name,
+          sku: product.barcode,
+          quantity: "—",   // placeholder
+          lastChange: "—",   // placeholder
+          details: `Brand: ${product.brand}, Category: ${product.category}, Pack size: ${product.pack_size}`,
+          imageUrl: "",   // placeholder
+          history: [],    // placeholder
+        };
+
+        setItem(mapped);
         setStatus("ready");
-      } catch {
+      } catch (err) {
         if (!alive) return;
         setStatus("error");
       }
-    })();
-    return () => {
-      alive = false;
     };
-  }, [id, USE_MOCK]);
 
-  // ✅ TopBar dots menu (with your new icons)
+    fetchItem();
+    return () => { alive = false; };
+  }, [id]);
+
   useEffect(() => {
     setMenuItems([
       { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
@@ -119,73 +96,36 @@ export default function CatalogItemPage({ params }) {
     return () => setMenuItems([]);
   }, [setMenuItems]);
 
-  useEffect(() => {
-    if (!toast) return;
-    const t = window.setTimeout(() => setToast(""), 2200);
-    return () => window.clearTimeout(t);
-  }, [toast]);
-
   const goBack = () => window.history.back();
 
   return (
-    <div className="w-full max-w-md px-4 pb-10 pt-4">
+    <div className="flex flex-col gap-8 max-w-2xl mx-auto">
       <Toast message={toast} onClose={() => setToast("")} />
 
-      <div className="relative mb-4 flex items-center justify-between">
-        <button
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-black/10"
-          onClick={goBack}
-          aria-label="Back"
-        >
-          <span className="text-gray-800 text-lg">←</span>
-        </button>
-
-        <div className="text-lg font-semibold text-primary">Item Details</div>
-
-        {/* no extra dots here – TopBar provides the dots */}
-        <div className="w-10" />
-      </div>
-
-      <Card className="p-4">
-        {status === "loading" && (
-          <div className="text-sm text-gray-600">Loading...</div>
-        )}
-        {status === "error" && (
-          <div className="text-sm text-gray-600">Failed to load item.</div>
-        )}
+      <Card className="">
+        {status === "loading" && <div className="text-sm text-gray-600">Loading...</div>}
+        {status === "error" && <div className="text-sm text-gray-600">Failed to load item.</div>}
 
         {status === "ready" && item && (
           <>
             <div className="text-xs text-gray-400">Id {item.id}</div>
-
             <div className="mt-4 flex gap-4">
               <IconBoxLarge imageUrl={item.imageUrl} />
-
               <div className="flex-1">
-                <div className="text-xl font-semibold text-primary">
-                  {item.name}
-                </div>
-
+                <div className="text-xl font-semibold text-primary">{item.name}</div>
                 <div className="mt-2 text-sm text-gray-700">
-                  <div>SKU: {item.sku || "—"}</div>
-                  <div>Quantity: {item.quantity ?? "—"}</div>
-                  <div>Last changes: {item.lastChange ?? "—"}</div>
+                  <div>SKU: {item.sku}</div>
+                  <div>Quantity: {item.quantity}</div>
+                  <div>Last changes: {item.lastChange}</div>
                 </div>
-
                 <div className="mt-4 text-sm text-gray-600">{item.details}</div>
               </div>
             </div>
 
-            <div className="mt-6 text-base font-semibold text-primary">
-              Recent History
-            </div>
-
+            <div className="mt-6 text-base font-semibold text-primary">Recent History</div>
             <div className="mt-2 divide-y divide-gray-200">
               {(item.history || []).map((h, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between py-3 text-sm"
-                >
+                <div key={idx} className="flex items-center justify-between py-3 text-sm">
                   <div className="text-gray-700">{idx + 1}</div>
                   <div className="flex-1 px-4 text-gray-600">{h.date}</div>
                   <div className="font-semibold text-green-600">{h.delta}</div>
