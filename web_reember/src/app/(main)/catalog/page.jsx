@@ -202,7 +202,6 @@ export default function CatalogPage() {
     };
   }, [USE_MOCK]);
 
-  // ✅ TopBar dots menu (with your new icons)
   useEffect(() => {
     setMenuItems([
       { label: "Add new", icon: icons.addIcon, onPress: () => setToast("Add new (UI only)") },
