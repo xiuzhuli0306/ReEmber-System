@@ -1,0 +1,132 @@
+import csv
+import io
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from .services import (
+    insert_product,
+    get_products,
+    get_product_detail,
+    update_product,
+    soft_delete_product,
+    hard_delete_product,
+    bulk_upsert_product,
+)
+
+
+# -----------------------
+# CREATE (Manual)
+# -----------------------
+
+@api_view(["POST"])
+def create_product(request):
+    data = request.data
+
+    if not data.get("name") or not data.get("barcode"):
+        return Response({"error": "Missing required fields"}, status=400)
+
+    response = insert_product(
+        data.get("name"),
+        data.get("barcode"),
+        data.get("brand"),
+        data.get("category"),
+        data.get("pack_size"),
+        data.get("notes"),
+    )
+
+    return Response(response.text, status=response.status_code)
+
+
+# -----------------------
+# CREATE / UPDATE via CSV
+# -----------------------
+
+@api_view(["POST"])
+def import_products(request):
+    file = request.FILES.get("file")
+
+    if not file:
+        return Response({"error": "CSV file required"}, status=400)
+
+    decoded = file.read().decode("utf-8")
+    reader = csv.DictReader(io.StringIO(decoded))
+
+    for row in reader:
+        bulk_upsert_product(
+            row.get("name"),
+            row.get("barcode"),
+            row.get("brand"),
+            row.get("category"),
+            row.get("pack_size"),
+            row.get("notes"),
+        )
+
+    return Response({"message": "Import completed"})
+
+
+# -----------------------
+# LIST (Pagination + Search + Filter)
+# -----------------------
+
+@api_view(["GET"])
+def list_products(request):
+    page = int(request.GET.get("page", 1))
+    page_size = int(request.GET.get("page_size", 10))
+    sort = request.GET.get("sort", "id")
+    order = request.GET.get("order", "asc")
+    search = request.GET.get("search")
+    category = request.GET.get("category")
+    brand = request.GET.get("brand")
+
+    response = get_products(page, page_size, sort, order, search, category, brand)
+
+    return Response(response.text, status=response.status_code)
+
+
+# -----------------------
+# DETAIL
+# -----------------------
+
+@api_view(["GET"])
+def product_detail(request, product_id):
+    response = get_product_detail(product_id)
+    return Response(response.text, status=response.status_code)
+
+
+# -----------------------
+# UPDATE
+# -----------------------
+
+@api_view(["PUT"])
+def edit_product(request, product_id):
+    data = request.data
+
+    response = update_product(
+        product_id,
+        data.get("name"),
+        data.get("barcode"),
+        data.get("brand"),
+        data.get("category"),
+        data.get("pack_size"),
+    )
+
+    return Response(response.text, status=response.status_code)
+
+
+# -----------------------
+# SOFT DELETE
+# -----------------------
+
+@api_view(["PATCH"])
+def archive_product(request, product_id):
+    response = soft_delete_product(product_id)
+    return Response(response.text, status=response.status_code)
+
+
+# -----------------------
+# HARD DELETE
+# -----------------------
+
+@api_view(["DELETE"])
+def delete_product(request, product_id):
+    response = hard_delete_product(product_id)
+    return Response(response.text, status=response.status_code)

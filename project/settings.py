@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,8 +38,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
     'accounts',
     'computerVision',
+    'inventory',
 ]
 
 MIDDLEWARE = [
@@ -81,6 +84,8 @@ DATABASES = {
     }
 }
 
+REMOTE_SQL_API_URL = os.environ["EXTERNAL_DB_API"]  # raises error if missing
+REMOTE_SQL_TIMEOUT = 10
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators

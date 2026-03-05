@@ -23,4 +23,5 @@ urlpatterns = [
     path('', RedirectView.as_view(url='login/')), 
     path('', include('accounts.urls')),
     path("api/", include("computerVision.urls")),
+    path("api/", include("api.urls")),
 ]
