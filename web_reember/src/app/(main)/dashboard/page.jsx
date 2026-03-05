@@ -247,7 +247,7 @@ const MOCK_DASHBOARD = {
 };
 
 export default function DashboardPage() {
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [status, setStatus] = useState("loading");
   const [data, setData] = useState(null);
   const [isMock, setIsMock] = useState(false);
 
@@ -258,7 +258,6 @@ export default function DashboardPage() {
       try {
         setStatus("loading");
 
-        // Real endpoint first (future)
         const res = await fetch("/api/dashboard", { cache: "no-store" });
 
         if (!res.ok) throw new Error("API not available");
@@ -286,7 +285,6 @@ export default function DashboardPage() {
       } catch {
         if (!alive) return;
 
-        // Fallback to mock demo data (present UI like Catalog)
         setIsMock(true);
         setData(MOCK_DASHBOARD);
         setStatus("ready");
@@ -307,7 +305,6 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Summary stats */}
       <Card className="overflow-hidden">
         {status === "loading" ? (
           <div className="flex items-center p-4">
@@ -328,7 +325,6 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Donut / Graphs */}
       <Card className="mt-5 p-4">
         <div className="text-sm font-semibold text-primary">Some Graphs</div>
         {status === "loading" ? (
@@ -349,7 +345,6 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Stats bar chart */}
       <Card className="mt-5 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-primary">
           <span>Some Stats</span>

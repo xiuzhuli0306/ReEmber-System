@@ -54,7 +54,6 @@ export default function AccountSettingsPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    // We don't need dots menu items here for now
     setMenuItems([]);
     return () => setMenuItems([]);
   }, [setMenuItems]);
@@ -66,13 +65,10 @@ export default function AccountSettingsPage() {
   }, [toast]);
 
   const onLogout = () => {
-    // Future: call real logout endpoint, clear auth token, redirect to sign-in.
-    // For now: show UI feedback only.
     setToast("Logout (UI only for now)");
   };
 
   const onDelete = () => {
-    // Future: call delete-account endpoint + confirm password, etc.
     setToast("Delete account (UI only for now)");
   };
 
