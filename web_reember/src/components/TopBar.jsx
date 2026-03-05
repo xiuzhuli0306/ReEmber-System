@@ -6,7 +6,7 @@ import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
 
 const titles = {
-  "/dashboard": "[store name]", // TODO: get from account info
+  "/dashboard": "[store name]", 
   "/catalog": "Catalog",
   "/video-capturing": " ",
   "/account-settings": "Settings",
