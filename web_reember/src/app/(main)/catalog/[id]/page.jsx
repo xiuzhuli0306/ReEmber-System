@@ -140,8 +140,7 @@ export default function CatalogItemPage({ params }) {
         </button>
 
         <div className="text-lg font-semibold text-primary">Item Details</div>
-
-        {/* no extra dots here – TopBar provides the dots */}
+        
         <div className="w-10" />
       </div>
 
