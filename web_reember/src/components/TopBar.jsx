@@ -6,15 +6,22 @@ import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
 
 const titles = {
-  "/dashboard": "[store name]", // TODO: get from account info
+  "/dashboard": "[store name]", 
   "/catalog": "Catalog",
+  "/catalog/[id]": "Item Details",
   "/video-capturing": " ",
   "/account-settings": "Settings",
 };
 
 export default function TopBar() {
   const pathname = usePathname();
-  const displayTitle = titles[pathname] ?? "App";
+  let displayTitle = " ";
+  if (pathname === "/dashboard") displayTitle = titles["/dashboard"];
+  else if (pathname === "/catalog") displayTitle = titles["/catalog"];
+  else if (pathname.startsWith("/catalog/")) displayTitle = titles["/catalog/[id]"];
+  else if (pathname === "/video-capturing") displayTitle = titles["/video-capturing"];
+  else if (pathname === "/account-settings") displayTitle = titles["/account-settings"]; 
+  
   const { menuItems } = useTopBarMenu();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -62,7 +69,7 @@ export default function TopBar() {
   return (
     <header className="h-20 bg-white border-b border-gray-100 px-4 sm:px-8 flex items-center justify-between">
       <div className="hidden md:flex w-full items-center justify-between">
-        <h2 className="text-lg font-psemibold text-gray-800">{displayTitle}</h2>
+        <h2 className="text-lg font-psemibold text-primary">{displayTitle}</h2>
         <div className="flex items-center gap-4">
           <button className="p-2 rounded-full bg-gray-100 cursor-pointer">
             <Image src={icons.bell} alt="Notifications" width={20} height={20} />
@@ -75,7 +82,7 @@ export default function TopBar() {
         <button className="p-2 rounded-full bg-gray-100">
           <Image src={icons.bell} alt="Notifications" width={20} height={20} />
         </button>
-        <h2 className="text-lg font-psemibold text-gray-800 text-center flex-1">
+        <h2 className="text-lg font-psemibold text-primary text-pblack text-center flex-1">
           {displayTitle}
         </h2>
         <DotsButton />

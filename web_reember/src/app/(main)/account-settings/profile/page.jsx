@@ -39,7 +39,6 @@ export default function UserProfilePage() {
   const { setMenuItems } = useTopBarMenu();
   const [toast, setToast] = useState("");
 
-  // Mock profile values for UI demo
   const [profile, setProfile] = useState({
     username: "Cindy",
     sex: "female",
@@ -51,7 +50,6 @@ export default function UserProfilePage() {
   });
 
   useEffect(() => {
-    // We don't need dots menu items on this page for now
     setMenuItems([]);
     return () => setMenuItems([]);
   }, [setMenuItems]);
@@ -63,25 +61,16 @@ export default function UserProfilePage() {
   }, [toast]);
 
   useEffect(() => {
-    // Future: load real profile from backend here (English, human explanation)
-    // Example:
-    // 1) GET /api/profile
-    // 2) setProfile(response.profile)
   }, []);
 
   const goBack = () => window.history.back();
-
   const editField = (key) => {
-    // UI-only: quick edit using prompt so you can test the flow.
-    // Later: replace with real form inputs / bottom sheet.
     const next = window.prompt(`Edit ${key}`, profile[key] ?? "");
     if (next === null) return;
     setProfile((p) => ({ ...p, [key]: next }));
   };
 
   const onSave = () => {
-    // Future: call real save endpoint here.
-    // Example: PUT /api/profile { ...profile }
     setToast("Saved (UI only for now)");
   };
 
@@ -93,7 +82,6 @@ export default function UserProfilePage() {
         </div>
       )}
 
-      {/* header */}
       <div className="mb-4 flex items-center justify-between">
         <button
           className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 ring-1 ring-black/5"
@@ -106,7 +94,6 @@ export default function UserProfilePage() {
         <div className="w-10" />
       </div>
 
-      {/* avatar */}
       <div className="flex justify-center">
         <div className="relative">
           <div className="h-40 w-40 overflow-hidden rounded-full bg-gray-100 ring-1 ring-black/5">
@@ -117,7 +104,6 @@ export default function UserProfilePage() {
             />
           </div>
 
-          {/* camera overlay */}
           <button
             type="button"
             onClick={() => setToast("Change photo (UI only)")}
@@ -129,7 +115,6 @@ export default function UserProfilePage() {
         </div>
       </div>
 
-      {/* fields */}
       <div className="mt-6">
         <Card>
           <FieldRow label="User name" value={profile.username} onClick={() => editField("username")} />
@@ -148,7 +133,6 @@ export default function UserProfilePage() {
         </Card>
       </div>
 
-      {/* save */}
       <div className="mt-6">
         <CustomButton title="Save" onClick={onSave} />
       </div>
