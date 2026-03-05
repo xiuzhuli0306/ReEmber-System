@@ -32,8 +32,13 @@ def create_product(request):
         data.get("pack_size"),
         data.get("notes"),
     )
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Invalid response from remote API"}
 
-    return Response(response.text, status=response.status_code)
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -79,7 +84,16 @@ def list_products(request):
 
     response = get_products(page, page_size, sort, order, search, category, brand)
 
-    return Response(response.text, status=response.status_code)
+    # return Response(response.json(), status=response.status_code)
+    if response.status_code != 200:
+        return Response({"error": "Failed to fetch products"}, status=500)
+
+    data = response.json()
+    
+    return Response({
+        "results": data.get("rows", []),
+        "count": data.get("count", 0),
+    })
 
 
 # -----------------------
@@ -89,7 +103,13 @@ def list_products(request):
 @api_view(["GET"])
 def product_detail(request, product_id):
     response = get_product_detail(product_id)
-    return Response(response.text, status=response.status_code)
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to fetch product detail"}
+    
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -108,8 +128,13 @@ def edit_product(request, product_id):
         data.get("category"),
         data.get("pack_size"),
     )
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to update product"}
 
-    return Response(response.text, status=response.status_code)
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -119,7 +144,11 @@ def edit_product(request, product_id):
 @api_view(["PATCH"])
 def archive_product(request, product_id):
     response = soft_delete_product(product_id)
-    return Response(response.text, status=response.status_code)
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to archive product"}
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -129,4 +158,9 @@ def archive_product(request, product_id):
 @api_view(["DELETE"])
 def delete_product(request, product_id):
     response = hard_delete_product(product_id)
-    return Response(response.text, status=response.status_code)
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to delete product"}
+    return Response(response.json(), status=response.status_code)

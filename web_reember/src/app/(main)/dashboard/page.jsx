@@ -297,7 +297,8 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="w-full max-w-md px-4 pb-10 pt-4">
+    <div className="w-full max-w-md">
+      {/* Optional: small badge to indicate demo data */}
       {status === "ready" && isMock && (
         <div className="mb-3 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 ring-1 ring-black/5">
           Demo data
@@ -346,9 +347,6 @@ export default function DashboardPage() {
 
       <Card className="mt-5 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gray-100 text-gray-500">
-            📊
-          </span>
           <span>Some Stats</span>
         </div>
 

@@ -155,20 +155,21 @@ function Toast({ message, onClose }) {
   );
 }
 
-function getFakeCatalogItems() {
-  return [
-    { id: 1, name: "Item 1", sku: "SKU-001", barcode: "111111", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 2, name: "Item 2", sku: "SKU-002", barcode: "222222", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 3, name: "Item 3", sku: "SKU-003", barcode: "333333", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 5, name: "Item 4", sku: "SKU-004", barcode: "444444", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 6, name: "Item 5", sku: "SKU-005", barcode: "555555", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 7, name: "Item 6", sku: "SKU-006", barcode: "666666", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 8, name: "Item 7", sku: "SKU-007", barcode: "777777", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-  ];
-}
+// function getFakeCatalogItems() {
+//   return [
+//     { id: 1, name: "Item 1", sku: "SKU-001", barcode: "111111", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 2, name: "Item 2", sku: "SKU-002", barcode: "222222", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 3, name: "Item 3", sku: "SKU-003", barcode: "333333", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 5, name: "Item 4", sku: "SKU-004", barcode: "444444", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 6, name: "Item 5", sku: "SKU-005", barcode: "555555", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 7, name: "Item 6", sku: "SKU-006", barcode: "666666", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 8, name: "Item 7", sku: "SKU-007", barcode: "777777", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//   ];
+// }
 
 export default function CatalogPage() {
-  const USE_MOCK = true;
+  // const USE_MOCK = true;
+  const API_URL = "http://localhost:8000/api/products";
   const { setMenuItems } = useTopBarMenu();
 
   const [query, setQuery] = useState("");
@@ -178,29 +179,30 @@ export default function CatalogPage() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    let alive = true;
-    (async () => {
+    const controller = new AbortController();
+
+    const fetchProducts = async () => {
       try {
         setStatus("loading");
-        if (USE_MOCK) {
-          const items = getFakeCatalogItems();
-          if (!alive) return;
-          setRows(items);
-          setStatus("ready");
-          return;
-        }
-        if (!alive) return;
-        setRows([]);
+
+        const res = await fetch(
+          `${API_URL}?search=${encodeURIComponent(query)}&page=1&page_size=20`,
+          { signal: controller.signal }
+        );
+
+        if (!res.ok) throw new Error("Failed request");
+
+        const data = await res.json();
+        setRows(data.results || []);
         setStatus("ready");
-      } catch {
-        if (!alive) return;
-        setStatus("error");
+      } catch (err) {
+        if (err.name !== "AbortError") setStatus("error");
       }
-    })();
-    return () => {
-      alive = false;
     };
-  }, [USE_MOCK]);
+
+    fetchProducts();
+    return () => controller.abort();
+  }, [query]);
 
   useEffect(() => {
     setMenuItems([
@@ -237,7 +239,7 @@ export default function CatalogPage() {
   };
 
   return (
-    <div className="w-full max-w-5xl px-4 pb-10 pt-4">
+    <div className="flex flex-col gap-8 w-full max-w-5xl mx-auto">
       <Toast message={toast} onClose={() => setToast("")} />
 
       <div className="mb-4 flex items-center gap-3">
@@ -268,49 +270,52 @@ export default function CatalogPage() {
         onDetected={(barcodeOrSku) => setQuery(barcodeOrSku)}
       />
 
-      <Card className="overflow-hidden">
-        <div className="grid grid-cols-[60px_64px_1.4fr_120px_1fr_140px] gap-3 border-b border-gray-200 px-4 py-3 text-xs font-semibold text-primary">
-          <div>ID</div>
-          <div></div>
-          <div>Name</div>
-          <div>Stock level</div>
-          <div>Notes</div>
-          <div className="text-right">Status</div>
-        </div>
-
-        {status === "loading" && (
-          <div className="px-4 py-6 text-sm text-gray-600">Loading...</div>
-        )}
-        {status === "error" && (
-          <div className="px-4 py-6 text-sm text-gray-600">
-            Failed to load catalog.
+      <div className="w-full overflow-x-auto">
+        <Card className="min-w-[720px]">
+          <div className="grid grid-cols-[60px_64px_1.4fr_120px_1fr_140px] gap-2 border-b border-gray-200 px-4 py-3 text-xs font-semibold text-primary">
+            <div>ID</div>
+            <div></div>
+            <div>Name</div>
+            <div>Stock level</div>
+            <div>Notes</div>
+            <div className="text-right">Status</div>
           </div>
-        )}
-        {status === "ready" && filtered.length === 0 && (
-          <div className="px-4 py-6 text-sm text-gray-600">No items.</div>
-        )}
 
-        {status === "ready" &&
-          filtered.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => goToItem(r.id)}
-              className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-3 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50"
-            >
-              <div className="text-gray-700">{r.id}</div>
-              <div>
-                <IconBox imageUrl={r.imageUrl} />
-              </div>
-              <div className="font-medium text-gray-800">{r.name}</div>
-              <div className="text-gray-700">{r.stockLevel}</div>
-              <div className="truncate text-gray-600">{r.notes || "—"}</div>
-              <div className="flex justify-end">
-                <StatusPill status={r.status || "Normal"} />
-              </div>
-            </button>
-          ))}
-      </Card>
+          {status === "loading" && (
+            <div className="px-4 py-6 text-sm text-gray-600">Loading...</div>
+          )}
+          {status === "error" && (
+            <div className="px-4 py-6 text-sm text-gray-600">
+              Failed to load catalog.
+            </div>
+          )}
+          {status === "ready" && filtered.length === 0 && (
+            <div className="px-4 py-6 text-sm text-gray-600">No items.</div>
+          )}
+
+          {status === "ready" &&
+            filtered.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => goToItem(r.id)}
+                className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-2 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50"
+              >
+                <div className="text-gray-700">{r.id}</div>
+                <div>
+                  <IconBox imageUrl={r.imageUrl} />
+                </div>
+                <div className="font-medium text-gray-800">{r.name}</div>
+                <div className="text-gray-700">{r.stockLevel}</div>
+                <div className="truncate text-gray-600">{r.notes || "—"}</div>
+                <div className="flex justify-end">
+                  <StatusPill status={r.status || "Normal"} />
+                </div>
+              </button>
+            ))}
+        </Card>
+      </div>
     </div>
+
   );
 }
