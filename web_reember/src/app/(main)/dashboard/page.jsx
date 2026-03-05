@@ -258,7 +258,6 @@ export default function DashboardPage() {
       try {
         setStatus("loading");
 
-        // Real endpoint first (future)
         const res = await fetch("/api/dashboard", { cache: "no-store" });
 
         if (!res.ok) throw new Error("API not available");
@@ -286,7 +285,6 @@ export default function DashboardPage() {
       } catch {
         if (!alive) return;
 
-        // Fallback to mock demo data (present UI like Catalog)
         setIsMock(true);
         setData(MOCK_DASHBOARD);
         setStatus("ready");
