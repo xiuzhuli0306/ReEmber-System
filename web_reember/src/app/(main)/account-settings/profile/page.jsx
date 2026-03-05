@@ -39,7 +39,6 @@ export default function UserProfilePage() {
   const { setMenuItems } = useTopBarMenu();
   const [toast, setToast] = useState("");
 
-  // Mock profile values for UI demo
   const [profile, setProfile] = useState({
     username: "Cindy",
     sex: "female",
@@ -51,7 +50,6 @@ export default function UserProfilePage() {
   });
 
   useEffect(() => {
-    // We don't need dots menu items on this page for now
     setMenuItems([]);
     return () => setMenuItems([]);
   }, [setMenuItems]);
@@ -63,25 +61,16 @@ export default function UserProfilePage() {
   }, [toast]);
 
   useEffect(() => {
-    // Future: load real profile from backend here (English, human explanation)
-    // Example:
-    // 1) GET /api/profile
-    // 2) setProfile(response.profile)
   }, []);
 
   const goBack = () => window.history.back();
-
   const editField = (key) => {
-    // UI-only: quick edit using prompt so you can test the flow.
-    // Later: replace with real form inputs / bottom sheet.
     const next = window.prompt(`Edit ${key}`, profile[key] ?? "");
     if (next === null) return;
     setProfile((p) => ({ ...p, [key]: next }));
   };
 
   const onSave = () => {
-    // Future: call real save endpoint here.
-    // Example: PUT /api/profile { ...profile }
     setToast("Saved (UI only for now)");
   };
 
