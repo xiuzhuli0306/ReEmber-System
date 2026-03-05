@@ -107,7 +107,6 @@ export default function CatalogItemPage({ params }) {
     };
   }, [id, USE_MOCK]);
 
-  // ✅ TopBar dots menu (with your new icons)
   useEffect(() => {
     setMenuItems([
       { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
