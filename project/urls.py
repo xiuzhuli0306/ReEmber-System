@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('accounts.urls')),
     path("api/", include("computerVision.urls")),
     path("api/", include("api.urls")),
+    path("api/", include("catalogs.urls")),
 ]
