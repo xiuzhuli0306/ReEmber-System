@@ -298,7 +298,6 @@ export default function DashboardPage() {
 
   return (
     <div className="w-full max-w-md">
-      {/* Optional: small badge to indicate demo data */}
       {status === "ready" && isMock && (
         <div className="mb-3 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 ring-1 ring-black/5">
           Demo data

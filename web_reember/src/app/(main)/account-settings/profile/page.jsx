@@ -82,7 +82,6 @@ export default function UserProfilePage() {
         </div>
       )}
 
-      {/* header */}
       <div className="mb-4 flex items-center justify-between">
         <button
           className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 ring-1 ring-black/5"
@@ -95,7 +94,6 @@ export default function UserProfilePage() {
         <div className="w-10" />
       </div>
 
-      {/* avatar */}
       <div className="flex justify-center">
         <div className="relative">
           <div className="h-40 w-40 overflow-hidden rounded-full bg-gray-100 ring-1 ring-black/5">
@@ -106,7 +104,6 @@ export default function UserProfilePage() {
             />
           </div>
 
-          {/* camera overlay */}
           <button
             type="button"
             onClick={() => setToast("Change photo (UI only)")}
@@ -118,7 +115,6 @@ export default function UserProfilePage() {
         </div>
       </div>
 
-      {/* fields */}
       <div className="mt-6">
         <Card>
           <FieldRow label="User name" value={profile.username} onClick={() => editField("username")} />
@@ -137,7 +133,6 @@ export default function UserProfilePage() {
         </Card>
       </div>
 
-      {/* save */}
       <div className="mt-6">
         <CustomButton title="Save" onClick={onSave} />
       </div>
