@@ -29,20 +29,29 @@ export default function TopBar() {
 
   const DotsButton = () => (
     <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((v) => !v)}
-        className="p-2 rounded-full bg-gray-100 cursor-pointer">
-
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="p-2 rounded-full bg-gray-100 cursor-pointer"
+      >
         <Image src={icons.dotsMenu} alt="Dots menu" width={20} height={20} />
       </button>
 
       {open && menuItems.length > 0 && (
-        <div className="absolute right-0 top-11 z-50 bg-white rounded-2xl shadow-lg border border-gray-100 py-1 min-w-[160px]">
+        <div className="absolute right-0 top-11 z-50 bg-white rounded-2xl shadow-lg border border-gray-100 py-1 min-w-[180px]">
           {menuItems.map((item, i) => (
-            <button key={i}
-              onClick={() => { item.onPress(); setOpen(false); }}
-              className={`w-full text-left px-4 py-2.5 text-sm font-isecondary transition hover:bg-gray-50
-                ${item.danger ? "text-red-400" : "text-secondbrown"}`}>
-              {item.label}
+            <button
+              key={i}
+              onClick={() => {
+                item.onPress?.();
+                setOpen(false);
+              }}
+              className={`w-full flex items-center gap-3 text-left px-4 py-2.5 text-sm font-isecondary transition hover:bg-gray-50
+                ${item.danger ? "text-red-500" : "text-secondbrown"}`}
+            >
+              {item.icon ? (
+                <Image src={item.icon} alt="" width={18} height={18} />
+              ) : null}
+              <span>{item.label}</span>
             </button>
           ))}
         </div>
