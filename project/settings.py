@@ -95,7 +95,7 @@ DATABASES = {
     }
 }
 
-REMOTE_SQL_API_URL = os.environ["EXTERNAL_DB_API"]  # raises error if missing
+REMOTE_SQL_API_URL = os.environ.get('EXTERNAL_DB_API', '')
 REMOTE_SQL_TIMEOUT = 10
 
 # Password validation
