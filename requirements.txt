@@ -1,0 +1,4 @@
+# for Crop out barcodes
+opencv
+numpy
+pyzbar
