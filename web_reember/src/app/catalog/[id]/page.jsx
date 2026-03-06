@@ -1,6 +1,7 @@
 "use client";
 
 import React, { use, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
@@ -41,7 +42,8 @@ function Toast({ message, onClose }) {
 }
 
 export default function CatalogItemPage({ params }) {
-  const { id } = use(params); 
+  const { id } = use(params);
+  const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
 
   const [status, setStatus] = useState("loading");

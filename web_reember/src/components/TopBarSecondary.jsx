@@ -11,6 +11,7 @@ const titles = {
     "/catalog/[id]": "Item Details",
     "/video-capturing": " ",
     "/account-settings": "Settings",
+    "/catalog/add-new-product": "Create New Product",
 };
 
 export default function TopBar() {
@@ -21,6 +22,7 @@ export default function TopBar() {
     else if (pathname.startsWith("/catalog/")) displayTitle = titles["/catalog/[id]"];
     else if (pathname === "/video-capturing") displayTitle = titles["/video-capturing"];
     else if (pathname === "/account-settings") displayTitle = titles["/account-settings"];
+    else if (pathname === "/catalog/add-new-product") displayTitle = titles["/catalog/add-new-product"];
 
     const { menuItems } = useTopBarMenu();
     const [open, setOpen] = useState(false);
@@ -74,7 +76,7 @@ export default function TopBar() {
                 <h2 className="text-lg font-psemibold text-primary">{displayTitle}</h2>
                 <div className="flex items-center gap-4">
                     <div className="flex items-center justify-between">
-                        <button className="inline-flex h-10 w-10 items-center justify-center p-2 rounded-full bg-gray-100" onClick={goBack}>
+                        <button className="inline-flex h-10 w-10 items-center justify-center p-2 rounded-full bg-gray-100 cursor-pointer" onClick={goBack}>
                             <span className="text-gray-800 text-lg">←</span>
                         </button>
                     </div>

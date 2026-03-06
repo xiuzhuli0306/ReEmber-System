@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
+
 
 function Card({ children, className = "" }) {
   return (
@@ -170,6 +172,7 @@ function Toast({ message, onClose }) {
 export default function CatalogPage() {
   // const USE_MOCK = true;
   const API_URL = "http://localhost:8000/api/products";
+  const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
 
   const [query, setQuery] = useState("");
@@ -214,7 +217,7 @@ export default function CatalogPage() {
       { label: "Settings", icon: icons.settings, onPress: () => (window.location.href = "/account-settings") },
     ]);
     return () => setMenuItems([]);
-  }, [setMenuItems]);
+  }, [setMenuItems, router]);
 
   useEffect(() => {
     if (!toast) return;
@@ -235,7 +238,7 @@ export default function CatalogPage() {
   }, [rows, query]);
 
   const goToItem = (id) => {
-    window.location.href = `/catalog/${encodeURIComponent(id)}`;
+    router.push(`/catalog/${encodeURIComponent(id)}`);
   };
 
   return (
@@ -299,7 +302,7 @@ export default function CatalogPage() {
                 key={r.id}
                 type="button"
                 onClick={() => goToItem(r.id)}
-                className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-2 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50"
+                className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-2 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50 cursor-pointer"
               >
                 <div className="text-gray-700">{r.id}</div>
                 <div>
