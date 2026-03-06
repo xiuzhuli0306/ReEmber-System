@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
@@ -21,7 +22,7 @@ function Card({ children, className = "" }) {
 
 function Row({ icon, label, href, danger = false, onClick }) {
   const content = (
-    <div className="flex items-center justify-between px-4 py-3">
+    <div className="flex items-center justify-between px-4 py-3 cursor-pointer">
       <div className="flex items-center gap-3">
         <div className="h-9 w-9 rounded-xl bg-gray-100 ring-1 ring-black/5 flex items-center justify-center">
           <Image src={icon} alt="" width={18} height={18} />
@@ -50,6 +51,7 @@ function Row({ icon, label, href, danger = false, onClick }) {
 }
 
 export default function AccountSettingsPage() {
+  const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
   const [toast, setToast] = useState("");
 
@@ -64,8 +66,22 @@ export default function AccountSettingsPage() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const onLogout = () => {
-    setToast("Logout (UI only for now)");
+  const onLogout = async () => {
+    try {
+      // TODO: double check this part
+      await fetch("http://localhost:8000/api/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (e) {
+      console.log("Logout request failed");
+    }
+
+    // works for now
+    localStorage.removeItem("token");
+    sessionStorage.clear();
+
+    router.push("/sign-in");
   };
 
   const onDelete = () => {

@@ -171,7 +171,8 @@ function Toast({ message, onClose }) {
 
 export default function CatalogPage() {
   // const USE_MOCK = true;
-  const API_URL = "http://localhost:8000/api/products";
+  // const API_URL = "http://localhost:8000/api/products";
+  const API_URL = "http://localhost:8000/api/products/list/";
   const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
 
@@ -181,6 +182,15 @@ export default function CatalogPage() {
   const [scanOpen, setScanOpen] = useState(false);
   const [toast, setToast] = useState("");
 
+
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 20;
+
+  useEffect(() => {
+    setPage(1);
+  }, [query]);
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -189,14 +199,31 @@ export default function CatalogPage() {
         setStatus("loading");
 
         const res = await fetch(
-          `${API_URL}?search=${encodeURIComponent(query)}&page=1&page_size=20`,
+          `${API_URL}?search=${encodeURIComponent(query)}&page=${page}&page_size=${pageSize}`,
           { signal: controller.signal }
         );
 
         if (!res.ok) throw new Error("Failed request");
 
         const data = await res.json();
-        setRows(data.results || []);
+        // setRows(data.results || []);
+        setTotalCount(data.count || 0);
+        console.log(data.count);
+
+
+        const mapped = (data.results || []).map(p => ({
+          id: p.id,
+          name: p.name,
+          sku: p.barcode,
+          barcode: p.barcode,
+          stockLevel: "-",
+          notes: p.notes,
+          status: "Normal",
+          imageUrl: ""
+        }));
+
+        setRows(mapped);
+
         setStatus("ready");
       } catch (err) {
         if (err.name !== "AbortError") setStatus("error");
@@ -205,12 +232,12 @@ export default function CatalogPage() {
 
     fetchProducts();
     return () => controller.abort();
-  }, [query]);
+  }, [query, page]);
 
   useEffect(() => {
     setMenuItems([
-      { label: "Add new", icon: icons.addIcon, onPress: () => setToast("Add new (UI only)") },
-      { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
+      { label: "Add new", icon: icons.addIcon, onPress: () => router.push("/catalog/new") },
+      // { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
       { label: "Import", icon: icons.importIcon, onPress: () => setToast("Import (UI only)") },
       { label: "Export", icon: icons.exportIcon, onPress: () => setToast("Export (UI only)") },
       { label: "Share", icon: icons.shareIcon, onPress: () => setToast("Share (UI only)") },
@@ -237,6 +264,8 @@ export default function CatalogPage() {
     });
   }, [rows, query]);
 
+  const totalPages = Math.ceil(totalCount / pageSize);
+  console.log(totalPages);
   const goToItem = (id) => {
     router.push(`/catalog/${encodeURIComponent(id)}`);
   };
@@ -310,13 +339,47 @@ export default function CatalogPage() {
                 </div>
                 <div className="font-medium text-gray-800">{r.name}</div>
                 <div className="text-gray-700">{r.stockLevel}</div>
-                <div className="truncate text-gray-600">{r.notes || "—"}</div>
+                <div className="truncate text-gray-600">{r.notes || "-"}</div>
                 <div className="flex justify-end">
                   <StatusPill status={r.status || "Normal"} />
                 </div>
               </button>
             ))}
         </Card>
+      </div>
+
+      {totalPages >= 1 && (
+        <div className="flex justify-center gap-2 mt-4">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+            className="px-3 py-1 rounded bg-gray-100 disabled:opacity-40"
+          >
+            Prev
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+            <button
+              key={p}
+              onClick={() => setPage(p)}
+              className={`px-3 py-1 rounded ${page === p ? "bg-primary text-white" : "bg-gray-100"
+                }`}
+            >
+              {p}
+            </button>
+          ))}
+
+          <button
+            disabled={page === totalPages}
+            onClick={() => setPage(page + 1)}
+            className="px-3 py-1 rounded bg-gray-100 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+      <div className="flex items-center text-sm text-gray-600 justify-center">
+        Page {page} of {totalPages}
       </div>
     </div>
 

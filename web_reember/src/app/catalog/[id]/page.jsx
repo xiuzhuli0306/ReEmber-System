@@ -63,13 +63,15 @@ export default function CatalogItemPage({ params }) {
         if (!alive) return;
 
         // TODO: replace placeholders after adding new columns to db
-        const product = data.rows[0];
+        const product = data.rows?.[0];
+        if (!product) throw new Error("No product");
+
         const mapped = {
           id: product.id,
           name: product.name,
           sku: product.barcode,
-          quantity: "—",   // placeholder
-          lastChange: "—",   // placeholder
+          quantity: "-",   // placeholder
+          lastChange: "-",   // placeholder
           details: `Brand: ${product.brand}, Category: ${product.category}, Pack size: ${product.pack_size}`,
           imageUrl: "",   // placeholder
           history: [],    // placeholder
@@ -87,16 +89,36 @@ export default function CatalogItemPage({ params }) {
     return () => { alive = false; };
   }, [id]);
 
+  const handleDelete = async () => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this product?");
+    if (!confirmDelete) return;
+
+    try {
+      const res = await fetch(`http://localhost:8000/api/products/${id}/delete/`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) throw new Error("Failed to delete product");
+
+      setToast("Product deleted successfully!");
+      router.push("/catalog"); 
+    } catch (err) {
+      setToast(err.message);
+    }
+  };
+
+
   useEffect(() => {
     setMenuItems([
-      { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
+      { label: "Edit", icon: icons.editIcon, onPress: () => router.push(`/catalog/${id}/edit`) },
       { label: "Flag/Note", icon: icons.flagIcon, onPress: () => setToast("Flag/Note (UI only)") },
       { label: "Duplicate", icon: icons.duplicateIcon, onPress: () => setToast("Duplicate (UI only)") },
       { label: "Share", icon: icons.shareIcon, onPress: () => setToast("Share (UI only)") },
-      { label: "Delete", icon: icons.deleteIcon, danger: true, onPress: () => setToast("Delete (UI only)") },
+      { label: "Delete", icon: icons.deleteIcon, danger: true, onPress: handleDelete },
     ]);
+
     return () => setMenuItems([]);
-  }, [setMenuItems]);
+  }, [setMenuItems, id, router]);
 
   const goBack = () => window.history.back();
 

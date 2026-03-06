@@ -11,7 +11,7 @@ const titles = {
   "/catalog/[id]": "Item Details",
   "/video-capturing": " ",
   "/account-settings": "Settings",
-  "/catalog/add-new-product": "Create New Product",
+  "/catalog/new": "Create New Product",
 };
 
 
@@ -57,17 +57,22 @@ export default function TopBar() {
   else if (pathname.startsWith("/catalog/")) displayTitle = titles["/catalog/[id]"];
   else if (pathname === "/video-capturing") displayTitle = titles["/video-capturing"];
   else if (pathname === "/account-settings") displayTitle = titles["/account-settings"];
-  else if (pathname === "/catalog/add-new-product") displayTitle = titles["/catalog/add-new-product"];
+  else if (pathname === "/catalog/new") displayTitle = titles["/catalog/newt"];
 
   const { menuItems } = useTopBarMenu();
   const [open, setOpen] = useState(false);
-  const ref = useRef(null);
+  const refDesktop = useRef(null);
+  const refMobile = useRef(null);
 
   useEffect(() => {
     function handleClick(e) {
-      if (ref.current && !ref.current.contains(e.target)) {
-        setOpen(false);
+      if (
+        (refDesktop.current && refDesktop.current.contains(e.target)) ||
+        (refMobile.current && refMobile.current.contains(e.target))
+      ) {
+        return; 
       }
+      setOpen(false); 
     }
 
     document.addEventListener("click", handleClick);
@@ -86,9 +91,9 @@ export default function TopBar() {
             menuItems={menuItems}
             open={open}
             setOpen={setOpen}
-            refEl={ref}
-          />        
-          </div>
+            refEl={refDesktop}
+          />
+        </div>
       </div>
 
       <div className="flex md:hidden w-full items-center justify-between">
@@ -102,9 +107,9 @@ export default function TopBar() {
           menuItems={menuItems}
           open={open}
           setOpen={setOpen}
-          refEl={ref}
-        />     
-        </div>
+          refEl={refMobile}
+        />
+      </div>
     </header>
   );
 }

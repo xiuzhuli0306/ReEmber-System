@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import icons from "@/constants/icons";
 
 function Card({ children, className = "" }) {
@@ -47,6 +48,8 @@ function Toast({ message, onClose }) {
 }
 
 export default function NewProductPage() {
+  const router = useRouter();
+
   const [name, setName] = useState("");
   const [barcode, setBarcode] = useState("");
   // TODO: create barcode convertion to int
@@ -57,37 +60,54 @@ export default function NewProductPage() {
   const [toast, setToast] = useState("");
 
   const handleSubmit = async () => {
-    if (!name || !sku || !brand || !category || !packSize) {
+    if (!name || !barcode) {
       setToast("Please fill in all required fields");
       return;
     }
 
-    // Prepare form data (for file uploads)
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("barcode", barcode);
-    formData.append("brand", brand);
-    formData.append("category", category);
-    formData.append("pack_size", packSize);
+    // const formData = new FormData();
+    // formData.append("name", name);
+    // formData.append("barcode", barcode);
+    // formData.append("brand", brand);
+    // formData.append("category", category);
+    // formData.append("pack_size", packSize);
 
-    imageUrls.forEach((url, i) => {
-      // In a real app, you would upload File objects, not URLs
-      // Here just demonstration
-      formData.append(`images[${i}]`, url);
-    });
+    // imageUrls.forEach((url, i) => {
+    //   formData.append(`images[${i}]`, url);
+    // });
 
     try {
-      // Replace with your API endpoint
-      const res = await fetch("http://localhost:8000/api/products", {
+      // const res = await fetch("http://localhost:8000/api/products", {
+      //   method: "POST",
+      //   body: formData,
+      // });
+
+      const res = await fetch("http://localhost:8000/api/products/", {
         method: "POST",
-        body: formData,
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          barcode,
+          brand,
+          category,
+          pack_size: packSize,
+          notes: ""
+        })
       });
+
 
       if (!res.ok) throw new Error("Failed to create product");
 
-      setToast("Product created successfully!");
-      // Optional: reset form
+      const newProduct = await res.json();
+      const newProductId = newProduct.id;
+
+      setToast("Product created successfully");
       setName(""); setBarcode(""); setBrand(""); setCategory(""); setPackSize(""); setImageUrls([]);
+
+      router.push(`/catalog/${newProductId}`);
+
     } catch (err) {
       setToast(err.message);
     }

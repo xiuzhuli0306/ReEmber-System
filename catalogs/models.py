@@ -41,7 +41,7 @@ class CatalogImportJob(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     
     def __str__(self):
-        return f"{self.original_filename} [{self.status}] — {self.job_id}"
+        return f"{self.original_filename} [{self.status}] - {self.job_id}"
 
 class ImportJobRow(models.Model):
     
@@ -72,4 +72,4 @@ class ImportJobRow(models.Model):
         ordering = ["row_number"]
     
     def __str__(self):
-        return f"Job {self.job.job_id} — row {self.row_number} [{self.severity}]"
+        return f"Job {self.job.job_id} - row {self.row_number} [{self.severity}]"

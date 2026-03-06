@@ -82,13 +82,11 @@ def list_products(request):
     category = request.GET.get("category")
     brand = request.GET.get("brand")
 
-    response = get_products(page, page_size, sort, order, search, category, brand)
+    try:
+        data = get_products(page, page_size, sort, order, search, category, brand)
+    except Exception as e:
+        return Response({"error": "Failed to fetch products", "details": str(e)}, status=500)
 
-    # return Response(response.json(), status=response.status_code)
-    if response.status_code != 200:
-        return Response({"error": "Failed to fetch products"}, status=500)
-
-    data = response.json()
     
     return Response({
         "results": data.get("rows", []),
