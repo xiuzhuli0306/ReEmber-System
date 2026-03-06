@@ -104,3 +104,89 @@ def reference_image_set_primary(request, image_id):
     img.save(update_fields=["is_primary"])
 
     return JsonResponse({"set_primary": True, "image_id": str(img.image_id)})
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from rest_framework import status
+from .models import Location, Zone
+from .serializers import LocationSerializer, ZoneSerializer
+
+@api_view(["GET", "POST"])
+def locations(request):
+    if request.method == "GET":
+        qs = Location.objects.filter(is_archived=False)
+        return Response(LocationSerializer(qs, many=True).data)
+
+    serializer = LocationSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["GET", "POST"])
+def zones(request):
+    if request.method == "GET":
+        qs = Zone.objects.filter(is_archived=False)
+        return Response(ZoneSerializer(qs, many=True).data)
+
+    serializer = ZoneSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["GET"])
+def locations_with_zones(request):
+    qs = Location.objects.filter(is_archived=False).prefetch_related("zones")
+    data = []
+    for loc in qs:
+        zones = loc.zones.filter(is_archived=False)
+        data.append({
+            "id": str(loc.id),
+            "name": loc.name,
+            "zones": [{"id": str(z.id), "name": z.name} for z in zones],
+        })
+    return Response(data)
+
+from django.shortcuts import get_object_or_404
+
+@api_view(["GET", "PATCH"])
+def location_detail(request, loc_id):
+    loc = get_object_or_404(Location, id=loc_id)
+
+    if request.method == "GET":
+        return Response(LocationSerializer(loc).data)
+
+    serializer = LocationSerializer(loc, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["PATCH"])
+def location_archive(request, loc_id):
+    loc = get_object_or_404(Location, id=loc_id)
+    loc.is_archived = True
+    loc.save(update_fields=["is_archived"])
+    return Response({"archived": True, "id": str(loc.id)})
+
+@api_view(["GET", "PATCH"])
+def zone_detail(request, zone_id):
+    zone = get_object_or_404(Zone, id=zone_id)
+
+    if request.method == "GET":
+        return Response(ZoneSerializer(zone).data)
+
+    serializer = ZoneSerializer(zone, data=request.data, partial=True)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["PATCH"])
+def zone_archive(request, zone_id):
+    zone = get_object_or_404(Zone, id=zone_id)
+    zone.is_archived = True
+    zone.save(update_fields=["is_archived"])
+    return Response({"archived": True, "id": str(zone.id)})
+

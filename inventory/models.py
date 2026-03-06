@@ -20,3 +20,25 @@ class ReferenceImage(models.Model):
 
     def __str__(self):
         return f"{self.image_id} -> {self.product_id}"
+    
+from django.db import models
+import uuid
+
+class Location(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=255)
+    is_archived = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+class Zone(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    location = models.ForeignKey(Location, related_name="zones", on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+    is_archived = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.location.name} - {self.name}"
