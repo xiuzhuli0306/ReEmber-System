@@ -12,6 +12,25 @@ from .services import (
     bulk_upsert_product,
 )
 
+# -----------------------
+# HELPER FUNCTIONS
+# -----------------------
+
+def reorder_rows(rows):
+    correct_order = [
+        "name",
+        "store_id",
+        "sku",
+        "barcode",
+        "brand",
+        "category",
+        "pack_size",
+        "current_stock",
+        "low_stock_threshold",
+        "notes"
+    ]
+    for row in rows:
+        yield {col: row.get(col) for col in correct_order}
 
 # -----------------------
 # CREATE (Manual)
@@ -21,19 +40,23 @@ from .services import (
 def create_product(request):
     data = request.data
 
-    if not data.get("name") or not data.get("barcode"):
+    if not data.get("name") or not data.get("barcode") or not data.get("store_id"):
         return Response({"error": "Missing required fields"}, status=400)
 
     response = insert_product(
         data.get("name"),
+        data.get("store_id"),
+        data.get("sku"),
         data.get("barcode"),
         data.get("brand"),
         data.get("category"),
         data.get("pack_size"),
+        data.get("current_stock"),
+        data.get("low_stock_threshold"),
         data.get("notes"),
     )
 
-    return Response(response.text, status=response.status_code)
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -47,16 +70,32 @@ def import_products(request):
     if not file:
         return Response({"error": "CSV file required"}, status=400)
 
-    decoded = file.read().decode("utf-8")
+    raw_data = file.read()
+
+    for encoding in ["utf-8-sig", "utf-8", "cp1252", "latin-1"]:
+        try:
+            decoded = raw_data.decode(encoding)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        return Response({"error": "Unsupported file encoding"}, status=400)
+    
     reader = csv.DictReader(io.StringIO(decoded))
 
-    for row in reader:
-        bulk_upsert_product(
+    reordered_rows = reorder_rows(reader)
+
+    for row in reordered_rows:
+        create_product(
             row.get("name"),
+            row.get("store_id"),
+            row.get("sku"),
             row.get("barcode"),
             row.get("brand"),
             row.get("category"),
             row.get("pack_size"),
+            row.get("current_stock"),
+            row.get("low_stock_threshold"),
             row.get("notes"),
         )
 
@@ -77,19 +116,22 @@ def list_products(request):
     category = request.GET.get("category")
     brand = request.GET.get("brand")
 
-    response = get_products(page, page_size, sort, order, search, category, brand)
+    try:
+        data = get_products(page, page_size, sort, order, search, category, brand)
+        print(data)
+    except Exception as e:
+        return Response({"error": "Failed to fetch products", "details": str(e)}, status=500)
 
-    return Response(response.text, status=response.status_code)
-
+    return Response(data.json(), status=data.status_code)
 
 # -----------------------
 # DETAIL
 # -----------------------
 
 @api_view(["GET"])
-def product_detail(request, product_id):
-    response = get_product_detail(product_id)
-    return Response(response.text, status=response.status_code)
+def product_detail(request, id):
+    response = get_product_detail(id)
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -97,19 +139,24 @@ def product_detail(request, product_id):
 # -----------------------
 
 @api_view(["PUT"])
-def edit_product(request, product_id):
+def edit_product(request, id):
     data = request.data
 
     response = update_product(
-        product_id,
+        id,
         data.get("name"),
+        data.get("store_id"),
+        data.get("sku"),
         data.get("barcode"),
         data.get("brand"),
         data.get("category"),
         data.get("pack_size"),
+        data.get("current_stock"),
+        data.get("low_stock_threshold"),
+        data.get("notes"),
     )
 
-    return Response(response.text, status=response.status_code)
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -117,9 +164,10 @@ def edit_product(request, product_id):
 # -----------------------
 
 @api_view(["PATCH"])
-def archive_product(request, product_id):
-    response = soft_delete_product(product_id)
-    return Response(response.text, status=response.status_code)
+def archive_product(request, id):
+    response = soft_delete_product(id)
+
+    return Response(response.json(), status=response.status_code)
 
 
 # -----------------------
@@ -127,6 +175,6 @@ def archive_product(request, product_id):
 # -----------------------
 
 @api_view(["DELETE"])
-def delete_product(request, product_id):
-    response = hard_delete_product(product_id)
-    return Response(response.text, status=response.status_code)
+def delete_product(request, id):
+    response = hard_delete_product(id)
+    return Response(response.json(), status=response.status_code)

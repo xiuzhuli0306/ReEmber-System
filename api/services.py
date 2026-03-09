@@ -4,8 +4,8 @@ from django.conf import settings
 
 
 def escape_sql(value: str) -> str:
-    if value is None:
-        return ""
+    if value is None or value == "":
+        return "NULL"
     return str(value).replace("'", "''")
 
 
@@ -15,6 +15,9 @@ def execute_sql(sql: str):
         f"{settings.REMOTE_SQL_API_URL}api/database/query?sql={encoded_sql}",
         timeout=settings.REMOTE_SQL_TIMEOUT,
     )
+    print("SQL:", sql)
+    print("Status:", response.status_code)
+    print("Response:", response.text)
     return response
 
 
@@ -22,39 +25,62 @@ def execute_sql(sql: str):
 # CREATE
 # -----------------------
 
-def insert_product(name, barcode, brand, category, pack_size, notes):
+def insert_product(name, store_id, sku, barcode, brand, category, pack_size, current_stock, low_stock_threshold, notes):
     sql = f"""
-        INSERT INTO products (name, barcode, brand, category, pack_size, notes, is_deleted)
+        INSERT INTO items (name, store_id, sku, barcode, brand, category, pack_size, current_stock, low_stock_threshold, notes, is_archived)
         VALUES (
             '{escape_sql(name)}',
+            '{escape_sql(store_id)}',
+            '{escape_sql(sku)}',
             '{escape_sql(barcode)}',
             '{escape_sql(brand)}',
             '{escape_sql(category)}',
             '{escape_sql(pack_size)}',
-            '{escape_sql(notes)}',
-            FALSE
-        )
-    """
-    return execute_sql(sql)
-
-def bulk_upsert_product(name, barcode, brand, category, pack_size, notes):
-    sql = f"""
-        INSERT INTO products (name, barcode, brand, category, pack_size, notes, is_deleted)
-        VALUES (
-            '{escape_sql(name)}',
-            '{escape_sql(barcode)}',
-            '{escape_sql(brand)}',
-            '{escape_sql(category)}',
-            '{escape_sql(pack_size)}',
+            '{escape_sql(current_stock)}',
+            '{escape_sql(low_stock_threshold)}',
             '{escape_sql(notes)}',
             FALSE
         )
         ON CONFLICT (barcode)
         DO UPDATE SET
             name = EXCLUDED.name,
+            store_id = EXCLUDED.store_id,
+            sku = EXCLUDED.sku,
             brand = EXCLUDED.brand,
             category = EXCLUDED.category,
             pack_size = EXCLUDED.pack_size,
+            current_stock = EXCLUDED.current_stock,
+            low_stock_threshold = EXCLUDED.low_stock_threshold,
+            notes = EXCLUDED.notes
+    """
+    return execute_sql(sql)
+
+def bulk_upsert_product(name, store_id, sku, barcode, brand, category, pack_size, current_stock, low_stock_threshold, notes):
+    sql = f"""
+        INSERT INTO items (name, store_id, sku, barcode, brand, category, pack_size, current_stock, low_stock_threshold, notes, is_archived)
+        VALUES (
+            '{escape_sql(name)}',
+            '{escape_sql(store_id)}',
+            '{escape_sql(sku)}',
+            '{escape_sql(barcode)}',
+            '{escape_sql(brand)}',
+            '{escape_sql(category)}',
+            '{escape_sql(pack_size)}',
+            '{escape_sql(current_stock)}',
+            '{escape_sql(low_stock_threshold)}',
+            '{escape_sql(notes)}',
+            FALSE
+        )
+        ON CONFLICT (barcode)
+        DO UPDATE SET
+            name = EXCLUDED.name,
+            store_id = EXCLUDED.store_id,
+            sku = EXCLUDED.sku,
+            brand = EXCLUDED.brand,
+            category = EXCLUDED.category,
+            pack_size = EXCLUDED.pack_size,
+            current_stock = EXCLUDED.current_stock,
+            low_stock_threshold = EXCLUDED.low_stock_threshold,
             notes = EXCLUDED.notes
     """
     return execute_sql(sql)
@@ -67,7 +93,7 @@ def bulk_upsert_product(name, barcode, brand, category, pack_size, notes):
 def get_products(page=1, page_size=10, sort="id", order="asc", search=None, category=None, brand=None):
     offset = (page - 1) * page_size
 
-    where_clauses = ["is_deleted = FALSE"]
+    where_clauses = ["is_archived = FALSE"]
 
     if search:
         search = escape_sql(search)
@@ -84,8 +110,19 @@ def get_products(page=1, page_size=10, sort="id", order="asc", search=None, cate
     where_sql = " AND ".join(where_clauses)
 
     sql = f"""
-        SELECT *
-        FROM products
+        SELECT
+            id,
+            name,
+            barcode,
+            brand,
+            category,
+            pack_size,
+            notes,
+            store_id,
+            sku,
+            current_stock,
+            low_stock_threshold
+        FROM items
         WHERE {where_sql}
         ORDER BY {sort} {order}
         LIMIT {page_size}
@@ -93,12 +130,22 @@ def get_products(page=1, page_size=10, sort="id", order="asc", search=None, cate
     """
     return execute_sql(sql)
 
-def get_product_detail(product_id):
+def get_product_detail(id):
     sql = f"""
-        SELECT *
-        FROM products
-        WHERE id = {product_id}
-        AND is_deleted = FALSE
+        SELECT
+            name,
+            barcode,
+            brand,
+            category,
+            pack_size,
+            notes,
+            store_id,
+            sku,
+            current_stock,
+            low_stock_threshold
+        FROM items
+        WHERE id = {id}
+        AND is_archived = FALSE
     """
     return execute_sql(sql)
 
@@ -107,17 +154,22 @@ def get_product_detail(product_id):
 # UPDATE
 # -----------------------
 
-def update_product(product_id, name, barcode, brand, category, pack_size):
+def update_product(id, name, store_id, sku, barcode, brand, category, pack_size, current_stock, low_stock_threshold, notes):
     sql = f"""
-        UPDATE products
+        UPDATE items
         SET
             name = '{escape_sql(name)}',
+            store_id = '{escape_sql(store_id)}',
+            sku = '{escape_sql(sku)}',
             barcode = '{escape_sql(barcode)}',
             brand = '{escape_sql(brand)}',
             category = '{escape_sql(category)}',
-            pack_size = '{escape_sql(pack_size)}'
-        WHERE id = {product_id}
-        AND is_deleted = FALSE
+            pack_size = '{escape_sql(pack_size)}',
+            current_stock = '{escape_sql(current_stock)}',
+            low_stock_threshold = '{escape_sql(low_stock_threshold)}',
+            notes = '{escape_sql(notes)}'
+        WHERE id = {id}
+        AND is_archived = FALSE;
     """
     return execute_sql(sql)
 
@@ -126,17 +178,18 @@ def update_product(product_id, name, barcode, brand, category, pack_size):
 # DELETE
 # -----------------------
 
-def soft_delete_product(product_id):
+def soft_delete_product(id):
     sql = f"""
-        UPDATE products
-        SET is_deleted = TRUE
-        WHERE id = {product_id}
+        UPDATE items
+        SET is_archived = TRUE
+        WHERE id = {id};
     """
     return execute_sql(sql)
 
-def hard_delete_product(product_id):
+# Needs to be admin restricted
+def hard_delete_product(id):
     sql = f"""
-        DELETE FROM products
-        WHERE id = {product_id}
+        DELETE FROM items
+        WHERE id = {id};
     """
     return execute_sql(sql)
