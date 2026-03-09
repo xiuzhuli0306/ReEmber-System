@@ -15,8 +15,9 @@ export default function MainLayout({ children }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      <TopBarMenuProvider>
+    <TopBarMenuProvider>
+
+      <div className="flex min-h-screen bg-gray-50">
 
         <Sidebar />
 
@@ -26,8 +27,9 @@ export default function MainLayout({ children }) {
             {children}
           </main>
         </div>
-      </TopBarMenuProvider>
+      </div >
 
-    </div>
+    </TopBarMenuProvider>
+
   );
 }

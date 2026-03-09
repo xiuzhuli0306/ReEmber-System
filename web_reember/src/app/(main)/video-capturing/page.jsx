@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import icons from "@/constants/icons";
 import { useMenuItems } from "@/hooks/useMenuItems";
@@ -17,6 +17,7 @@ const recentVideos = [
 ];
 
 
+
 export default function VideoCapturing() {
   const router = useRouter();
   const [selected, setSelected] = useState(null);
@@ -30,7 +31,7 @@ export default function VideoCapturing() {
     { label: "Delete", onPress: () => console.log("delete"), danger: true },
   ]);
 
-  
+
   return (
     <div className="flex flex-col gap-8 max-w-2xl mx-auto">
       <div>
@@ -84,9 +85,9 @@ export default function VideoCapturing() {
       <div className="h-px bg-gray-300 w-full" />
 
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5">        
         <button type="button"
-          onClick={() => { }}
+          onClick={() => {}}
           className="w-full rounded-xl min-h-[62px] flex justify-center items-center gap-2 bg-primary cursor-pointer transition-opacity duration-200 hover:opacity-90 active:bg-primary/90">
           <Image src={icons.cameraWhite} alt="camera" width={22} height={22} />
           <span className="text-white font-pmedium text-sm">Record Video / Take Photo</span>

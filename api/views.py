@@ -55,6 +55,11 @@ def create_product(request):
         data.get("low_stock_threshold"),
         data.get("notes"),
     )
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Invalid response from remote API"}
 
     return Response(response.json(), status=response.status_code)
 
@@ -118,11 +123,15 @@ def list_products(request):
 
     try:
         data = get_products(page, page_size, sort, order, search, category, brand)
-        print(data)
     except Exception as e:
         return Response({"error": "Failed to fetch products", "details": str(e)}, status=500)
 
-    return Response(data.json(), status=data.status_code)
+    # return Response(data.json(), status=data.status_code)
+    return Response({
+        "results": data.get("rows", []),
+        "count": data.get("count", 0),
+    })
+
 
 # -----------------------
 # DETAIL
@@ -131,6 +140,12 @@ def list_products(request):
 @api_view(["GET"])
 def product_detail(request, id):
     response = get_product_detail(id)
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to fetch product detail"}
+    
     return Response(response.json(), status=response.status_code)
 
 
@@ -155,6 +170,11 @@ def edit_product(request, id):
         data.get("low_stock_threshold"),
         data.get("notes"),
     )
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to update product"}
 
     return Response(response.json(), status=response.status_code)
 
@@ -166,7 +186,10 @@ def edit_product(request, id):
 @api_view(["PATCH"])
 def archive_product(request, id):
     response = soft_delete_product(id)
-
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to archive product"}
     return Response(response.json(), status=response.status_code)
 
 
@@ -177,4 +200,9 @@ def archive_product(request, id):
 @api_view(["DELETE"])
 def delete_product(request, id):
     response = hard_delete_product(id)
+    
+    try:
+        result = response.json()
+    except Exception:
+        result = {"error": "Failed to delete product"}
     return Response(response.json(), status=response.status_code)

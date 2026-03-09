@@ -109,6 +109,9 @@ def get_products(page=1, page_size=10, sort="id", order="asc", search=None, cate
 
     where_sql = " AND ".join(where_clauses)
 
+    count_sql = f"SELECT COUNT(*) AS total FROM products WHERE {where_sql}"
+    count_response = execute_sql(count_sql)
+    total_count = count_response.json().get("rows", [{}])[0].get("total", 0)
     sql = f"""
         SELECT
             id,
@@ -128,7 +131,17 @@ def get_products(page=1, page_size=10, sort="id", order="asc", search=None, cate
         LIMIT {page_size}
         OFFSET {offset}
     """
-    return execute_sql(sql)
+    # return execute_sql(sql)
+    rows_response = execute_sql(sql)
+    try:
+        rows = rows_response.json().get("rows", [])
+    except Exception:
+        rows = []
+
+    return {
+        "rows": rows,
+        "count": total_count
+    }
 
 def get_product_detail(id):
     sql = f"""

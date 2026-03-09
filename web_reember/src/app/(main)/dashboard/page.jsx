@@ -247,7 +247,7 @@ const MOCK_DASHBOARD = {
 };
 
 export default function DashboardPage() {
-  const [status, setStatus] = useState("loading"); // loading | ready | error
+  const [status, setStatus] = useState("loading");
   const [data, setData] = useState(null);
   const [isMock, setIsMock] = useState(false);
 
@@ -258,7 +258,6 @@ export default function DashboardPage() {
       try {
         setStatus("loading");
 
-        // Real endpoint first (future)
         const res = await fetch("/api/dashboard", { cache: "no-store" });
 
         if (!res.ok) throw new Error("API not available");
@@ -286,7 +285,6 @@ export default function DashboardPage() {
       } catch {
         if (!alive) return;
 
-        // Fallback to mock demo data (present UI like Catalog)
         setIsMock(true);
         setData(MOCK_DASHBOARD);
         setStatus("ready");
@@ -299,15 +297,13 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="w-full max-w-md px-4 pb-10 pt-4">
-      {/* Optional: small badge to indicate demo data */}
+    <div className="w-full max-w-md">
       {status === "ready" && isMock && (
         <div className="mb-3 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 ring-1 ring-black/5">
           Demo data
         </div>
       )}
 
-      {/* Summary stats */}
       <Card className="overflow-hidden">
         {status === "loading" ? (
           <div className="flex items-center p-4">
@@ -328,7 +324,6 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Donut / Graphs */}
       <Card className="mt-5 p-4">
         <div className="text-sm font-semibold text-primary">Some Graphs</div>
         {status === "loading" ? (
@@ -349,12 +344,8 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Stats bar chart */}
       <Card className="mt-5 p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-primary">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-gray-100 text-gray-500">
-            📊
-          </span>
           <span>Some Stats</span>
         </div>
 

@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     'accounts',
     'computerVision',
     'inventory',
+    
+    'corsheaders',
     'catalogs',
 ]
 
@@ -53,7 +55,15 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
+    'corsheaders.middleware.CorsMiddleware',
 ]
+
+CORS_ALLOW_ALL_ORIGINS = True
+
+# CORS_ALLOWED_ORIGINS = [
+#     "https://your-frontend-domain.com",
+# ]
 
 ROOT_URLCONF = 'project.urls'
 
@@ -85,7 +95,7 @@ DATABASES = {
     }
 }
 
-REMOTE_SQL_API_URL = os.environ["EXTERNAL_DB_API"]  # raises error if missing
+REMOTE_SQL_API_URL = os.environ.get('EXTERNAL_DB_API', '')
 REMOTE_SQL_TIMEOUT = 10
 
 # Password validation

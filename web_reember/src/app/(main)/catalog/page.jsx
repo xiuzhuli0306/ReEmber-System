@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import icons from "@/constants/icons";
 import { useTopBarMenu } from "@/context/TopBarMenuContext";
+
 
 function Card({ children, className = "" }) {
   return (
@@ -155,20 +157,23 @@ function Toast({ message, onClose }) {
   );
 }
 
-function getFakeCatalogItems() {
-  return [
-    { id: 1, name: "Item 1", sku: "SKU-001", barcode: "111111", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 2, name: "Item 2", sku: "SKU-002", barcode: "222222", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 3, name: "Item 3", sku: "SKU-003", barcode: "333333", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 5, name: "Item 4", sku: "SKU-004", barcode: "444444", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-    { id: 6, name: "Item 5", sku: "SKU-005", barcode: "555555", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 7, name: "Item 6", sku: "SKU-006", barcode: "666666", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-    { id: 8, name: "Item 7", sku: "SKU-007", barcode: "777777", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-  ];
-}
+// function getFakeCatalogItems() {
+//   return [
+//     { id: 1, name: "Item 1", sku: "SKU-001", barcode: "111111", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 2, name: "Item 2", sku: "SKU-002", barcode: "222222", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 3, name: "Item 3", sku: "SKU-003", barcode: "333333", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 5, name: "Item 4", sku: "SKU-004", barcode: "444444", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
+//     { id: 6, name: "Item 5", sku: "SKU-005", barcode: "555555", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 7, name: "Item 6", sku: "SKU-006", barcode: "666666", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//     { id: 8, name: "Item 7", sku: "SKU-007", barcode: "777777", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
+//   ];
+// }
 
 export default function CatalogPage() {
-  const USE_MOCK = true;
+  // const USE_MOCK = true;
+  // const API_URL = "http://localhost:8000/api/products";
+  const API_URL = "http://localhost:8000/api/products/list/";
+  const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
 
   const [query, setQuery] = useState("");
@@ -177,43 +182,69 @@ export default function CatalogPage() {
   const [scanOpen, setScanOpen] = useState(false);
   const [toast, setToast] = useState("");
 
+
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 20;
+
   useEffect(() => {
-    let alive = true;
-    (async () => {
+    setPage(1);
+  }, [query]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchProducts = async () => {
       try {
         setStatus("loading");
-        if (USE_MOCK) {
-          const items = getFakeCatalogItems();
-          if (!alive) return;
-          setRows(items);
-          setStatus("ready");
-          return;
-        }
-        if (!alive) return;
-        setRows([]);
-        setStatus("ready");
-      } catch {
-        if (!alive) return;
-        setStatus("error");
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [USE_MOCK]);
 
-  // ✅ TopBar dots menu (with your new icons)
+        const res = await fetch(
+          `${API_URL}?search=${encodeURIComponent(query)}&page=${page}&page_size=${pageSize}`,
+          { signal: controller.signal }
+        );
+
+        if (!res.ok) throw new Error("Failed request");
+
+        const data = await res.json();
+        // setRows(data.results || []);
+        setTotalCount(data.count || 0);
+        console.log(data.count);
+
+
+        const mapped = (data.results || []).map(p => ({
+          id: p.id,
+          name: p.name,
+          sku: p.barcode,
+          barcode: p.barcode,
+          stockLevel: "-",
+          notes: p.notes,
+          status: "Normal",
+          imageUrl: ""
+        }));
+
+        setRows(mapped);
+
+        setStatus("ready");
+      } catch (err) {
+        if (err.name !== "AbortError") setStatus("error");
+      }
+    };
+
+    fetchProducts();
+    return () => controller.abort();
+  }, [query, page]);
+
   useEffect(() => {
     setMenuItems([
-      { label: "Add new", icon: icons.addIcon, onPress: () => setToast("Add new (UI only)") },
-      { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
+      { label: "Add new", icon: icons.addIcon, onPress: () => router.push("/catalog/new") },
+      // { label: "Edit", icon: icons.editIcon, onPress: () => setToast("Edit (UI only)") },
       { label: "Import", icon: icons.importIcon, onPress: () => setToast("Import (UI only)") },
       { label: "Export", icon: icons.exportIcon, onPress: () => setToast("Export (UI only)") },
       { label: "Share", icon: icons.shareIcon, onPress: () => setToast("Share (UI only)") },
       { label: "Settings", icon: icons.settings, onPress: () => (window.location.href = "/account-settings") },
     ]);
     return () => setMenuItems([]);
-  }, [setMenuItems]);
+  }, [setMenuItems, router]);
 
   useEffect(() => {
     if (!toast) return;
@@ -233,12 +264,14 @@ export default function CatalogPage() {
     });
   }, [rows, query]);
 
+  const totalPages = Math.ceil(totalCount / pageSize);
+  console.log(totalPages);
   const goToItem = (id) => {
-    window.location.href = `/catalog/${encodeURIComponent(id)}`;
+    router.push(`/catalog/${encodeURIComponent(id)}`);
   };
 
   return (
-    <div className="w-full max-w-5xl px-4 pb-10 pt-4">
+    <div className="flex flex-col gap-8 w-full max-w-5xl mx-auto">
       <Toast message={toast} onClose={() => setToast("")} />
 
       <div className="mb-4 flex items-center gap-3">
@@ -269,49 +302,86 @@ export default function CatalogPage() {
         onDetected={(barcodeOrSku) => setQuery(barcodeOrSku)}
       />
 
-      <Card className="overflow-hidden">
-        <div className="grid grid-cols-[60px_64px_1.4fr_120px_1fr_140px] gap-3 border-b border-gray-200 px-4 py-3 text-xs font-semibold text-primary">
-          <div>ID</div>
-          <div></div>
-          <div>Name</div>
-          <div>Stock level</div>
-          <div>Notes</div>
-          <div className="text-right">Status</div>
-        </div>
-
-        {status === "loading" && (
-          <div className="px-4 py-6 text-sm text-gray-600">Loading...</div>
-        )}
-        {status === "error" && (
-          <div className="px-4 py-6 text-sm text-gray-600">
-            Failed to load catalog.
+      <div className="w-full overflow-x-auto">
+        <Card className="min-w-[720px]">
+          <div className="grid grid-cols-[60px_64px_1.4fr_120px_1fr_140px] gap-2 border-b border-gray-200 px-4 py-3 text-xs font-semibold text-primary">
+            <div>ID</div>
+            <div></div>
+            <div>Name</div>
+            <div>Stock level</div>
+            <div>Notes</div>
+            <div className="text-right">Status</div>
           </div>
-        )}
-        {status === "ready" && filtered.length === 0 && (
-          <div className="px-4 py-6 text-sm text-gray-600">No items.</div>
-        )}
 
-        {status === "ready" &&
-          filtered.map((r) => (
+          {status === "loading" && (
+            <div className="px-4 py-6 text-sm text-gray-600">Loading...</div>
+          )}
+          {status === "error" && (
+            <div className="px-4 py-6 text-sm text-gray-600">
+              Failed to load catalog.
+            </div>
+          )}
+          {status === "ready" && filtered.length === 0 && (
+            <div className="px-4 py-6 text-sm text-gray-600">No items.</div>
+          )}
+
+          {status === "ready" &&
+            filtered.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => goToItem(r.id)}
+                className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-2 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50 cursor-pointer"
+              >
+                <div className="text-gray-700">{r.id}</div>
+                <div>
+                  <IconBox imageUrl={r.imageUrl} />
+                </div>
+                <div className="font-medium text-gray-800">{r.name}</div>
+                <div className="text-gray-700">{r.stockLevel}</div>
+                <div className="truncate text-gray-600">{r.notes || "-"}</div>
+                <div className="flex justify-end">
+                  <StatusPill status={r.status || "Normal"} />
+                </div>
+              </button>
+            ))}
+        </Card>
+      </div>
+
+      {totalPages >= 1 && (
+        <div className="flex justify-center gap-2 mt-4">
+          <button
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+            className="px-3 py-1 rounded bg-gray-100 disabled:opacity-40"
+          >
+            Prev
+          </button>
+
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
             <button
-              key={r.id}
-              type="button"
-              onClick={() => goToItem(r.id)}
-              className="grid w-full grid-cols-[60px_64px_1.4fr_120px_1fr_140px] items-center gap-3 border-b border-gray-100 px-4 py-3 text-left text-sm hover:bg-gray-50"
+              key={p}
+              onClick={() => setPage(p)}
+              className={`px-3 py-1 rounded ${page === p ? "bg-primary text-white" : "bg-gray-100"
+                }`}
             >
-              <div className="text-gray-700">{r.id}</div>
-              <div>
-                <IconBox imageUrl={r.imageUrl} />
-              </div>
-              <div className="font-medium text-gray-800">{r.name}</div>
-              <div className="text-gray-700">{r.stockLevel}</div>
-              <div className="truncate text-gray-600">{r.notes || "—"}</div>
-              <div className="flex justify-end">
-                <StatusPill status={r.status || "Normal"} />
-              </div>
+              {p}
             </button>
           ))}
-      </Card>
+
+          <button
+            disabled={page === totalPages}
+            onClick={() => setPage(page + 1)}
+            className="px-3 py-1 rounded bg-gray-100 disabled:opacity-40"
+          >
+            Next
+          </button>
+        </div>
+      )}
+      <div className="flex items-center text-sm text-gray-600 justify-center">
+        Page {page} of {totalPages}
+      </div>
     </div>
+
   );
 }
