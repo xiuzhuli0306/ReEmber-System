@@ -11,8 +11,11 @@ def escape_sql(value: str) -> str:
 
 def execute_sql(sql: str):
     encoded_sql = quote(sql)
+    base_url = settings.REMOTE_SQL_API_URL.rstrip("/")
+    url = f"{base_url}/api/database/query?sql={encoded_sql}"
+
     response = requests.get(
-        f"{settings.REMOTE_SQL_API_URL}api/database/query?sql={encoded_sql}",
+        url,
         timeout=settings.REMOTE_SQL_TIMEOUT,
     )
     print("SQL:", sql)
@@ -109,7 +112,7 @@ def get_products(page=1, page_size=10, sort="id", order="asc", search=None, cate
 
     where_sql = " AND ".join(where_clauses)
 
-    count_sql = f"SELECT COUNT(*) AS total FROM products WHERE {where_sql}"
+    count_sql = f"SELECT COUNT(*) AS total FROM items WHERE {where_sql}"
     count_response = execute_sql(count_sql)
     total_count = count_response.json().get("rows", [{}])[0].get("total", 0)
     sql = f"""
