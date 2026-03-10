@@ -65,22 +65,10 @@ export default function NewProductPage() {
       return;
     }
 
-    // const formData = new FormData();
-    // formData.append("name", name);
-    // formData.append("barcode", barcode);
-    // formData.append("brand", brand);
-    // formData.append("category", category);
-    // formData.append("pack_size", packSize);
-
-    // imageUrls.forEach((url, i) => {
-    //   formData.append(`images[${i}]`, url);
-    // });
+    // TODO: Replace with actual store ID. IDK there it comes from
+    const storeId = 1;
 
     try {
-      // const res = await fetch("http://localhost:8000/api/products", {
-      //   method: "POST",
-      //   body: formData,
-      // });
 
       const res = await fetch("http://localhost:8000/api/products/", {
         method: "POST",
@@ -93,7 +81,8 @@ export default function NewProductPage() {
           brand,
           category,
           pack_size: packSize,
-          notes: ""
+          notes: "",
+          store_id: storeId
         })
       });
 
@@ -106,7 +95,8 @@ export default function NewProductPage() {
       setToast("Product created successfully");
       setName(""); setBarcode(""); setBrand(""); setCategory(""); setPackSize(""); setImageUrls([]);
 
-      router.push(`/catalog/${newProductId}`);
+      // router.push(`/catalog/${newProductId}`);
+      router.push(`/catalog?search=${encodeURIComponent(barcode)}`);
 
     } catch (err) {
       setToast(err.message);

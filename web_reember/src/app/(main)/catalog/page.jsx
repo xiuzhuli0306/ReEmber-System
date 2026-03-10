@@ -157,17 +157,6 @@ function Toast({ message, onClose }) {
   );
 }
 
-// function getFakeCatalogItems() {
-//   return [
-//     { id: 1, name: "Item 1", sku: "SKU-001", barcode: "111111", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-//     { id: 2, name: "Item 2", sku: "SKU-002", barcode: "222222", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-//     { id: 3, name: "Item 3", sku: "SKU-003", barcode: "333333", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-//     { id: 5, name: "Item 4", sku: "SKU-004", barcode: "444444", stockLevel: 50, notes: "Notes", status: "Low Stock", imageUrl: "" },
-//     { id: 6, name: "Item 5", sku: "SKU-005", barcode: "555555", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-//     { id: 7, name: "Item 6", sku: "SKU-006", barcode: "666666", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-//     { id: 8, name: "Item 7", sku: "SKU-007", barcode: "777777", stockLevel: 50, notes: "Notes", status: "Normal", imageUrl: "" },
-//   ];
-// }
 
 export default function CatalogPage() {
   // const USE_MOCK = true;
@@ -214,11 +203,13 @@ export default function CatalogPage() {
         const mapped = (data.results || []).map(p => ({
           id: p.id,
           name: p.name,
-          sku: p.barcode,
-          barcode: p.barcode,
-          stockLevel: "-",
+          sku: p.sku || p.barcode, barcode: p.barcode,
+          stockLevel: p.current_stock ?? "-",
           notes: p.notes,
-          status: "Normal",
+          status:
+            p.current_stock <= p.low_stock_threshold
+              ? "Low Stock"
+              : "Normal",
           imageUrl: ""
         }));
 

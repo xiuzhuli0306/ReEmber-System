@@ -46,13 +46,13 @@ def create_product(request):
     response = insert_product(
         data.get("name"),
         data.get("store_id"),
-        data.get("sku"),
+        data.get("sku") or "",
         data.get("barcode"),
         data.get("brand"),
         data.get("category"),
         data.get("pack_size"),
-        data.get("current_stock"),
-        data.get("low_stock_threshold"),
+        data.get("current_stock") or 0,
+        data.get("low_stock_threshold") or 0,
         data.get("notes"),
     )
     
@@ -138,8 +138,8 @@ def list_products(request):
 # -----------------------
 
 @api_view(["GET"])
-def product_detail(request, id):
-    response = get_product_detail(id)
+def product_detail(request, product_id):
+    response = get_product_detail(product_id)
     
     try:
         result = response.json()
@@ -154,11 +154,11 @@ def product_detail(request, id):
 # -----------------------
 
 @api_view(["PUT"])
-def edit_product(request, id):
+def edit_product(request, product_id):
     data = request.data
 
     response = update_product(
-        id,
+        product_id,
         data.get("name"),
         data.get("store_id"),
         data.get("sku"),
@@ -184,8 +184,8 @@ def edit_product(request, id):
 # -----------------------
 
 @api_view(["PATCH"])
-def archive_product(request, id):
-    response = soft_delete_product(id)
+def archive_product(request, product_id):
+    response = soft_delete_product(product_id)
     try:
         result = response.json()
     except Exception:
@@ -198,8 +198,8 @@ def archive_product(request, id):
 # -----------------------
 
 @api_view(["DELETE"])
-def delete_product(request, id):
-    response = hard_delete_product(id)
+def delete_product(request, product_id):
+    response = hard_delete_product(product_id)
     
     try:
         result = response.json()
