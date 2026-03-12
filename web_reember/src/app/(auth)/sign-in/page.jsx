@@ -10,7 +10,6 @@ import icons from "@/constants/icons";
 import Lock from "@/assets/icons/lock.svg";
 
 import { useRouter } from "next/navigation";
-import { signIn } from "@/lib/fakeAuth";
 
 export default function SignIn() {
   const router = useRouter();
@@ -21,14 +20,39 @@ export default function SignIn() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const submit = () => {
+  // const submit = () => {
+  //   setError("");
+  //   setIsSubmitting(true);
+  //   try {
+  //     signIn(form);
+  //     router.push("/dashboard");
+  //   } catch (e) {
+  //     setError(e.message);
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
+  const submit = async () => {
     setError("");
     setIsSubmitting(true);
+
     try {
-      signIn(form);
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email,
+          password: form.password,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Login failed");
+
       router.push("/dashboard");
-    } catch (e) {
-      setError(e.message);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -40,7 +64,7 @@ export default function SignIn() {
         <div className="w-[240px] h-[80px] sm:w-[180px] sm:h-[104px] relative">
           <Image src={images.logo} alt="Logo"
             width={240} height={104}
-            className="object-contain"/>
+            className="object-contain" />
         </div>
 
         <h1 className="text-2xl sm:text-3xl text-secondbrown font-bold text-center">
@@ -54,13 +78,13 @@ export default function SignIn() {
           <FormField id="email" title="Email"
             value={form.email}
             onChange={(v) => setForm({ ...form, email: v })}
-            icon={icons.mail}/>
+            icon={icons.mail} />
 
           <FormField id="password" title="Password"
             value={form.password}
             onChange={(v) => setForm({ ...form, password: v })}
             icon={icons.lock}
-            type="password"/>
+            type="password" />
 
           {error && (
             <p className="text-red-500 text-sm font-isecondary text-center">{error}</p>
@@ -73,7 +97,7 @@ export default function SignIn() {
           <CustomButton title="LOGIN"
             onClick={submit}
             isLoading={isSubmitting}
-            disabled={!form.email || !form.password}/>
+            disabled={!form.email || !form.password} />
         </div>
 
         <div className="flex flex-row justify-center items-center gap-2 mt-5">

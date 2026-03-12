@@ -54,6 +54,7 @@ export default function AccountSettingsPage() {
   const router = useRouter();
   const { setMenuItems } = useTopBarMenu();
   const [toast, setToast] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setMenuItems([]);
@@ -67,21 +68,17 @@ export default function AccountSettingsPage() {
   }, [toast]);
 
   const onLogout = async () => {
+    setIsSubmitting(true);
     try {
-      // TODO: double check this part
-      await fetch("http://localhost:8000/api/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+      const res = await fetch("/api/auth/logout", { method: "POST" });
+      if (!res.ok) throw new Error("Logout failed");
+
+      router.push("/sign-in");
     } catch (e) {
-      console.log("Logout request failed");
+      console.log("Logout failed:", e.message);
+    } finally {
+      setIsSubmitting(false);
     }
-
-    // works for now
-    localStorage.removeItem("token");
-    sessionStorage.clear();
-
-    router.push("/sign-in");
   };
 
   const onDelete = () => {

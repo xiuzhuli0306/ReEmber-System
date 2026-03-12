@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 export default function VerifyAccount() {
     const router = useRouter();
-    const [pin, setPin] = useState(["", "", "", ""]);
+    const [pin, setPin] = useState(["", "", "", "", "", ""]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
     const inputs = useRef([]);
@@ -28,25 +28,61 @@ export default function VerifyAccount() {
         }
     };
 
-    const handleVerify = () => {
+    const handleVerify = async () => {
         const code = pin.join("");
         if (code.length < 4) {
             setError("Please enter all 4 digits");
             return;
         }
+
+        const email = new URLSearchParams(window.location.search).get("email");
+
         setIsSubmitting(true);
-        setTimeout(() => {
-            // dummy check - any 4 digits pass
-            //   TODO: replace with real verification 
-            router.push("/dashboard");
+        setError("")
+
+        try {
+            const res = await fetch("/api/auth/confirm-signup", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    code
+                })
+            });
+
+            const data = await res.json();
+
+            if (!res.ok) throw new Error(data.error || "Verification failed");
+
+            router.push("/sign-in");
+
+        } catch (err) {
+            setError(err.message);
+        } finally {
             setIsSubmitting(false);
-        }, 1000);
+        }
     };
 
-    const handleRequestNew = () => {
-        setPin(["", "", "", ""]);
-        setError("");
-        inputs.current[0]?.focus();
+    const handleRequestNew = async () => {
+        const email = new URLSearchParams(window.location.search).get("email");
+
+        try {
+            await fetch("/api/auth/resend-signup-code", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email })
+            });
+
+            setPin(["", "", "", "", "", ""]);
+            inputs.current[0]?.focus();
+
+        } catch {
+            setError("Could not resend code");
+        }
     };
 
     return (
@@ -65,7 +101,7 @@ export default function VerifyAccount() {
                         Verify your account
                     </h1>
                     <p className="text-sm text-secondbrown font-isecondary">
-                        Enter the 4-digit PIN code sent to your phone
+                        Enter the 6-digit code sent to your email
                     </p>
                 </div>
 
@@ -82,7 +118,7 @@ export default function VerifyAccount() {
                             onKeyDown={(e) => handleKeyDown(index, e)}
                             className={`w-14 h-14 sm:w-16 sm:h-16 text-center text-xl font-pbold text-secondbrown bg-white/30 backdrop-blur-lg border-2 rounded-2xl focus:outline-none transition
                             ${digit ? "border-primary" : "border-gray-200"}
-                            ${error ? "border-red-300" : ""}`}/>
+                            ${error ? "border-red-300" : ""}`} />
                     ))}
                 </div>
 
@@ -112,4 +148,4 @@ export default function VerifyAccount() {
             </div>
         </div>
     );
-}
+};

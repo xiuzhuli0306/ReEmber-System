@@ -9,8 +9,6 @@ import Link from "next/link";
 import images from "@/constants/images";
 import icons from "@/constants/icons";
 
-import { signUp } from "@/lib/fakeAuth";
-
 export default function SignUp() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -26,20 +24,53 @@ export default function SignUp() {
   const isFormValid = form.username && form.dob && form.email && form.password && form.agreedToTerms;
 
 
-  const submit = () => {
+  // const submit = () => {
+  //   if (!isFormValid) return;
+  //   setError("");
+  //   setIsSubmitting(true);
+  //   try {
+  //     signUp(form);
+  //     router.push("/dashboard");
+  //   } catch (e) {
+  //     setError(e.message);
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
+  const submit = async () => {
     if (!isFormValid) return;
     setError("");
     setIsSubmitting(true);
+
     try {
-      signUp(form);
-      router.push("/dashboard");
-    } catch (e) {
-      setError(e.message);
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.email,
+          password: form.password,
+          name: form.username,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok && data.code !== "UserNotConfirmedException")
+        throw new Error(data.error || "Registration failed");
+
+      if (data.next_step === "confirm_sign_up") {
+        router.push(`/verify-account?email=${encodeURIComponent(form.email)}`);
+        return;
+      }
+
+      router.push(`/verify-account?email=${encodeURIComponent(form.email)}`);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setIsSubmitting(false);
     }
   };
-
 
   return (
     <div className="min-h-screen flex items-strat justify-center p-4">
@@ -66,11 +97,11 @@ export default function SignUp() {
 
         <div className="w-full flex flex-col gap-4 bg-white/30 backdrop-blur-lg rounded-3xl p-6 shadow-lg">
           <FormField id="username" title="Username"
-            value={form.username} 
+            value={form.username}
             onChange={(v) => setForm({ ...form, username: v })}
             icon={icons.user} />
 
-          
+
           <div className="relative flex items-center gap-2 bg-[#FAF0EF] border border-white/60 rounded-xl px-4 py-3">
 
             <Image src={icons.calendar} alt="calendar"
@@ -96,7 +127,7 @@ export default function SignUp() {
             value={form.password}
             onChange={(v) => setForm({ ...form, password: v })}
             icon={icons.lock}
-            type="password"/>
+            type="password" />
 
           {error && (
             <p className="text-red-500 text-sm font-isecondary text-center">{error}</p>

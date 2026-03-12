@@ -1,25 +1,44 @@
-<<<<<<< HEAD
-node_modules
-.next
-out
+# Next.js
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-.env.local
-=======
+*.log
+
+# Env
+.env
+
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 
 # Django
 db.sqlite3
 media/
+staticfiles/
+*/migrations/__pycache__/
 
-# VS Code
+# Virtual env
+venv/
+env/
+.venv/
+
+# Tests
+.coverage
+htmlcov/
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
 .vscode/
-
-# Environment
-.env
->>>>>>> f1a7ec142395dfd9b3c2762d6a3090d8dd5cf8e6
+.idea/

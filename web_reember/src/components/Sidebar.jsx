@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import images from "@/constants/images";
 import icons from "@/constants/icons";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const links = [
   {
@@ -29,8 +29,18 @@ const links = [
 ];
 
 export default function Sidebar() {
+  const router = useRouter();
   const pathname = usePathname();
 
+  const handleLogout = async () => {
+    try {
+      const res = await fetch("/api/auth/logout", { method: "POST" });
+      if (!res.ok) throw new Error("Logout failed");
+      router.push("/sign-in");
+    } catch (err) {
+      console.error(err);
+    }
+  };
   return (
     <>
       <aside className="hidden md:flex fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-100 flex-col">
@@ -56,11 +66,12 @@ export default function Sidebar() {
         </nav>
 
         <div className="px-3 py-4 border-t border-gray-100">
-          <Link href="/sign-in"
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-pmedium text-red-400 hover:bg-red-50 transition">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-pmedium text-red-400 hover:bg-red-50 transition w-full text-left">
             <span>←</span>
             Sign Out
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -71,8 +82,8 @@ export default function Sidebar() {
             <Link key={link.href} href={link.href}
               className="flex flex-col items-center justify-center px-2 py-2 transition-colors">
 
-              <Image src={isActive ? link.icon.active : link.icon.inactive} alt={`${link.label} icon`} width={24} height={24}/>
-              
+              <Image src={isActive ? link.icon.active : link.icon.inactive} alt={`${link.label} icon`} width={24} height={24} />
+
               <span className={`mt-1 text-xs text-isecondary font-pregular ${isActive ? "text-[#90533E]" : "text-[#B4918D]"}`}>
                 {link.href === "/video-capturing" ? "Videos" : link.label}
               </span>
