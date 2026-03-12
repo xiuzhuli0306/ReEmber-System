@@ -1,6 +1,8 @@
 
 ## Getting Started
 
+**Don't forget to have .env file with BACKEND_BASE_URL, EXTERNAL_DB_API (both variables currently point to the same backend API URL that Sam provided)**
+
 ### 1. Backend
 Install dependencies and run server:
 ```bash
@@ -25,7 +27,6 @@ npm run dev
 
 **Open [http://localhost:3000](http://localhost:3000) for result.**
 
-Don't forget to have .env file with BACKEND_BASE_URL, EXTERNAL_DB_API (both variables currently point to the same backend API URL that Sam provided) 
 
 
 
