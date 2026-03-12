@@ -1,3 +1,36 @@
+
+## Getting Started
+
+### 1. Backend
+Install dependencies and run server:
+```bash
+pip install -r requirements.txt
+
+python manage.py makemigrations
+python manage.py migrate
+python manage.py runserver
+```
+
+The backend will run at: http://localhost:8000
+
+### 2. Frontend
+Then run the development server:
+
+```bash
+cd web_reember
+
+npm install
+npm run dev
+```
+
+**Open [http://localhost:3000](http://localhost:3000) for result.**
+
+Don't forget to have .env file with BACKEND_BASE_URL, EXTERNAL_DB_API (both variables currently point to the same backend API URL that Sam provided) 
+
+
+
+
+
 # test_app (Next.js)
 
 Minimal Next.js app with a basic authentication flow using the Django backend hosted at:
