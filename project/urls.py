@@ -22,7 +22,6 @@ from api.views import list_products, product_detail
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', RedirectView.as_view(url='login/')), 
-    path('', include('accounts.urls')),
     path("api/", include("computerVision.urls")),
     path('api/cv/', include('computerVision.urls')),
     path("api/", include("api.urls")),
