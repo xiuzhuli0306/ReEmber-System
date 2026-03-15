@@ -57,7 +57,7 @@ export default function TopBar() {
   else if (pathname.startsWith("/catalog/")) displayTitle = titles["/catalog/[id]"];
   else if (pathname === "/video-capturing") displayTitle = titles["/video-capturing"];
   else if (pathname === "/account-settings") displayTitle = titles["/account-settings"];
-  else if (pathname === "/catalog/new") displayTitle = titles["/catalog/newt"];
+  else if (pathname === "/catalog/new") displayTitle = titles["/catalog/new"];
 
   const { menuItems } = useTopBarMenu();
   const [open, setOpen] = useState(false);
