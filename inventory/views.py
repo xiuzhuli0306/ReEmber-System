@@ -165,3 +165,12 @@ def zone_archive(request, zone_id):
     zone.is_archived = True
     zone.save(update_fields=["is_archived"])
     return Response({"archived": True, "id": str(zone.id)})
+
+from rest_framework import viewsets
+from .models import Detection
+from .serializers import DetectionSerializer
+
+class DetectionViewSet(viewsets.ModelViewSet):
+    queryset = Detection.objects.all()
+    serializer_class = DetectionSerializer
+

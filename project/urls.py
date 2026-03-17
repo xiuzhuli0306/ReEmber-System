@@ -33,3 +33,9 @@ urlpatterns = [
     path("inventory/", include("inventory.urls")),
     path("api/", include("inventory.urls")),
 ]
+
+from django.urls import path, include
+
+urlpatterns = [
+    path('api/', include('inventory.urls')),
+]

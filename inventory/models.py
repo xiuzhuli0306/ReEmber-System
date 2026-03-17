@@ -53,3 +53,17 @@ class Zone(models.Model):
 
     def __str__(self):
         return f"{self.location.name} - {self.name}"
+
+from django.db import models
+
+class Detection(models.Model):
+    label = models.CharField(max_length=100)
+    matched_product_id = models.IntegerField(null=True, blank=True)
+    confidence = models.FloatField()
+    quantity = models.IntegerField(default=1)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_removed = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.label

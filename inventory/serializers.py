@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import ReferenceImage, Location, Zone
+from .models import ReferenceImage, Location, Zone, Detection
 
 
 class ReferenceImageSerializer(serializers.ModelSerializer):
@@ -27,3 +27,9 @@ class LocationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Location
         fields = ["id", "name", "is_archived", "created_at", "zones"]
+
+
+class DetectionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Detection
+        fields = "__all__"
