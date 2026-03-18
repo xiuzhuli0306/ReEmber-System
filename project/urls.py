@@ -22,8 +22,8 @@ from api.views import list_products, product_detail
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', RedirectView.as_view(url='login/')), 
-    path("api/", include("computerVision.urls")),
-    path('api/cv/', include('computerVision.urls')),
+    #path("api/", include("computerVision.urls")),
+    #path('api/cv/', include('computerVision.urls')),
     path("api/", include("api.urls")),
     
     path("api/products", list_products),
@@ -32,10 +32,4 @@ urlpatterns = [
     path("api/", include("catalogs.urls")),
     path("inventory/", include("inventory.urls")),
     path("api/", include("inventory.urls")),
-]
-
-from django.urls import path, include
-
-urlpatterns = [
-    path('api/', include('inventory.urls')),
 ]
