@@ -1,3 +1,21 @@
+# ReEmber Inventory Management System
+
+## Project Description
+ReEmber is a computer vision-based inventory management system designed to improve inventory efficiency and reduce manual recording errors. The system supports product management, video-based inventory capture, and backend-driven data processing.
+
+## My Contribution
+- Designed and implemented RESTful APIs using Django REST Framework  
+- Developed backend logic for detection results processing and storage  
+- Designed relational database models (Location, Zone, ReferenceImage)  
+- Built end-to-end data flow: AI output → database → API → frontend  
+- Simulated AI detection outputs to decouple backend from machine learning components  
+- Conducted API testing using DRF interface and Postman  
+
+## Tech Stack
+- Backend: Python, Django, Django REST Framework  
+- Frontend: Next.js  
+- Database: SQLite / MySQL  
+- Tools: Postman, GitHub  
 
 ## Getting Started
 
